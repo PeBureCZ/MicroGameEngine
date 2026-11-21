@@ -20,7 +20,7 @@ public:
 	{}
 
 	void addChild(const std::shared_ptr<MgeActor>& child, std::optional<size_t> toIndex = std::nullopt) noexcept;
-	void setParent(const std::shared_ptr<MgeActor>& newParent = std::shared_ptr<MgeActor>()) noexcept;
+	void setParent(std::shared_ptr<MgeActor> newParent = std::shared_ptr<MgeActor>()) noexcept;
 
 	[[nodiscard]] const std::vector<std::shared_ptr<MgeActor>>& getChildren() const noexcept;
 	[[nodiscard]] std::vector<std::shared_ptr<MgeActor>>& editChildren() noexcept;

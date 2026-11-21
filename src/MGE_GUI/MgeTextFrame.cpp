@@ -428,7 +428,6 @@ namespace mge
 		GraphicItemLayer layer, const MgeColor& textColor, const MgeColor& frameColor)
 	{
 		auto newTextFrame = std::make_shared<MgeTextFrame>(position, size, text, characterSize_pxls, layer, textColor, frameColor);
-		newTextFrame->initializeSelf(newTextFrame);
 		return newTextFrame;
 	}
 
@@ -442,7 +441,6 @@ namespace mge
 	{
 		std::string utf8text = mgeCore::toUTF8(text);
 		auto newTextFrame = std::make_shared<MgeTextFrame>(position, size, std::move(utf8text), characterSize_pxls, layer, textColor, color, true);
-		newTextFrame->initializeSelf(newTextFrame);
 		return newTextFrame;
 	}
 }

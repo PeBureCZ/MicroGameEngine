@@ -332,14 +332,12 @@ namespace mge
 	Frame createFrame(const FPoint& newPosition, const ISize& newSize, GraphicItemLayer layer, const MgeColor& color)
 	{
 		auto newFrame = std::make_shared<MgeFrame>(newPosition, newSize, layer, color);
-		newFrame->initializeSelf(newFrame);
 		return newFrame;
 	}
 
 	Frame mge::createFrame(const FPoint& newPosition, const TextureId& textureId, GraphicItemLayer layer)
 	{
 		auto newFrame = std::make_shared<MgeFrame>(newPosition, textureId, layer);
-		newFrame->initializeSelf(newFrame);
 		return newFrame;
 	}
 }

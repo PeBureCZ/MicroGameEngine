@@ -38,8 +38,6 @@ public:
 	virtual void setIsVisible(bool visible) noexcept;
 	[[nodiscard]] bool getIsVisible() const noexcept;
 
-	void initializeSelf(std::weak_ptr<MgeWidget> self);
-
 	void setAlignment(GuiAlign alignment) noexcept;
 	GuiAlign getAlignment() const noexcept;
 
@@ -66,7 +64,7 @@ public:
 
 	[[nodiscard]] bool isInitialized() const noexcept;
 	virtual void layout() noexcept;
-	virtual void initialize() noexcept; //to be called after adding to parent or to GUI
+	void initialize() noexcept; //to be called after adding to parent or to GUI
 
 	virtual void onFocusGet() noexcept;
 	virtual void onFocusLost() noexcept;
@@ -93,7 +91,9 @@ public:
 	virtual ~MgeWidget() = default;
 
 protected:
-	mge::Widget getSelfPtr() const noexcept;
+	mge::Widget getSelfPtr() noexcept;
+	virtual void onInitialize();
+
 
 	//applies the current draw group to graphic objects owned directly by this widget (not children)
 	virtual void applyDrawGroupToGraphics() noexcept;
@@ -110,11 +110,12 @@ protected:
 	void setBasicCollision();
 
 private:
+
 	std::vector<Trigger<int>> m_collisions;
 
 	GuiAlign m_alignment = GuiAlign::TopLeft;
 
-	std::weak_ptr<MgeWidget> m_selfPtr;
+	bool m_isInitialized = false;
 	bool m_isVisible = true;
 	bool m_isFocusable = false;
 	ISize m_minSize = ISize(1, 1);

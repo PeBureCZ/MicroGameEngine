@@ -32,7 +32,7 @@ void MgeDefaultComponent::addChild(const std::shared_ptr<MgeActor>& child, std::
 	}
 }
 
-void MgeDefaultComponent::setParent(const std::shared_ptr<MgeActor>& newParent) noexcept
+void MgeDefaultComponent::setParent(std::shared_ptr<MgeActor> newParent) noexcept
 {
 	parent = newParent;
 }

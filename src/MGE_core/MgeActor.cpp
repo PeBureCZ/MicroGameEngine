@@ -31,7 +31,7 @@ MGE_COMPONENT MgeBasicActor::editComponent(uint64_t type) noexcept
 		auto it = std::lower_bound(components.begin(), components.end(), type, [](const MGE_COMPONENT component, uint64_t type_id)
 			{ return component->getType() < type_id; });
 
-		if (it == components.end())
+		if (it == components.end() || (*it)->getType() != type)
 		{
 			_ASSERT(false);
 			return nullptr;
@@ -77,6 +77,12 @@ void MgeBasicActor::addComponent(MGE_COMPONENT newComponent)
 
 //##############		MgeActor			##############
 
+MgeActor::MgeActor(const FPoint& pos) : MgeBasicActor()
+{
+	createMgeDefaultComponent();
+	setRelativePosition(pos);
+}
+
 void MgeActor::setRelativePosition(const FPoint& newPosition) noexcept
 {
 #ifdef _DEBUG
@@ -97,9 +103,9 @@ void MgeActor::setAbsolutePosition(const FPoint& newPosition) noexcept
 	editMgeDefaultComponent().setAbsolutePosition(newPosition);
 }
 
-void MgeActor::setParent(const std::shared_ptr<MgeActor>& newParent) noexcept
+std::shared_ptr<MgeActor> MgeActor::editParent() noexcept
 {
-	editMgeDefaultComponent().setParent(newParent);
+	return editMgeDefaultComponent().editParent();
 }
 
 [[nodiscard]] const std::shared_ptr<MgeActor> MgeActor::getParent() const noexcept
@@ -122,11 +128,29 @@ std::vector<std::shared_ptr<MgeActor>>& MgeActor::editChildren() noexcept
 	return editMgeDefaultComponent().editChildren();
 }
 
-void MgeActor::addChild(const std::shared_ptr<MgeActor>& child, std::optional<size_t> toIndex) noexcept
+void MgeActor::addChild(std::shared_ptr<MgeActor> child, std::optional<size_t> toIndex) noexcept
 {
+	_ASSERT(child);
+	if (!child)
+		return;
+
 	try
 	{
-		editMgeDefaultComponent().addChild(child, toIndex);
+		//order is important!
+		if (auto oldParentOfChild = child->editParent())
+		{
+			[[maybe_unused]] bool removedCorrectly = oldParentOfChild->removeChild(child);
+			_ASSERT(removedCorrectly);
+		}
+
+		//order is important!
+		auto self = getSelf();
+		_ASSERT(self);
+		if (self)
+		{
+			child->editMgeDefaultComponent().setParent(self);
+			editMgeDefaultComponent().addChild(child, toIndex);
+		}
 	}
 	catch ([[maybe_unused]] std::exception& e)
 	{
@@ -188,6 +212,21 @@ const FPoint& MgeActor::getPositionOffset() const noexcept
 void MgeActor::setAbsoluteRotation(float rotation)
 {
 	editMgeDefaultComponent().setAbsoluteRotation(rotation);
+}
+
+std::shared_ptr<MgeActor> MgeActor::getSelf() noexcept
+{
+	try
+	{
+		auto selfActor = shared_from_this();
+		_ASSERT(selfActor);
+		return selfActor;
+	}
+	catch (...)
+	{
+		_ASSERT(false);
+	}
+	return {};
 }
 
 size_t MgeActor::getEventBindingsCount() const

@@ -209,10 +209,10 @@ MgeColor MgeMessageWindow::getBorderColor() const noexcept
 	return m_borderColor;
 }
 
-void MgeMessageWindow::initialize() noexcept
+void MgeMessageWindow::onInitialize()
 {
 	MAIN_THREAD_GUARD;
-	_ASSERT(!hasContent()); //initialize() is called only once, from addWidget()
+	_ASSERT(!hasContent());
 
 	if (hasContent())
 		return;

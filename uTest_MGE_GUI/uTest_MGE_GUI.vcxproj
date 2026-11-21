@@ -35,14 +35,19 @@
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
       <WarningLevel>Level3</WarningLevel>
-      <AdditionalIncludeDirectories>$(SolutionDir)include\ML_wrapper;$(SolutionDir)include\MGE_core;$(SolutionDir)\include\MGE_GUI;$(SolutionDir)..\SFML_3.0.2\include\</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)include\ML_wrapper;$(SolutionDir)include\MGE_core;$(SolutionDir)include\MGE_GUI;$(SolutionDir)include\MGE;$(SolutionDir)..\SFML_3.0.2\include\</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Console</SubSystem>
       <AdditionalLibraryDirectories>$(SolutionDir)lib\x64\Debug;$(SolutionDir)..\SFML_3.0.2\lib;$(SolutionDir)..\SFML_3.0.2\bin</AdditionalLibraryDirectories>
+      <AdditionalDependencies>sfml-graphics-d.lib;sfml-window-d.lib;sfml-system-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
+    <PostBuildEvent>
+      <Command>xcopy /Y /I /D "$(SolutionDir)..\SFML_3.0.2\bin\*.dll" "$(TargetDir)"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -54,22 +59,25 @@
       <WarningLevel>Level3</WarningLevel>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)include\ML_wrapper;$(SolutionDir)include\MGE_core;$(SolutionDir)\include\MGE_GUI;$(SolutionDir)..\SFML_3.0.2\include\</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(SolutionDir)include\ML_wrapper;$(SolutionDir)include\MGE_core;$(SolutionDir)include\MGE_GUI;$(SolutionDir)include\MGE;$(SolutionDir)..\SFML_3.0.2\include\</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Console</SubSystem>
       <OptimizeReferences>true</OptimizeReferences>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <AdditionalLibraryDirectories>$(SolutionDir)lib\x64\Release;$(SolutionDir)..\SFML_3.0.2\lib;$(SolutionDir)..\SFML_3.0.2\bin</AdditionalLibraryDirectories>
+      <AdditionalDependencies>sfml-graphics.lib;sfml-window.lib;sfml-system.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
+    <PostBuildEvent>
+      <Command>xcopy /Y /I /D "$(SolutionDir)..\SFML_3.0.2\bin\*.dll" "$(TargetDir)"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="..\Test_Gui\MgeFrame_test.h" />
-    <ClInclude Include="..\Test_Gui\MgeWidget_test.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClCompile Include="..\Test_Gui\MgeFrame_test.cpp" />
-    <ClCompile Include="..\Test_Gui\MgeWidget_test.cpp" />
+    <ClCompile Include="..\uTest_common\MgeTestEnvironment.cpp" />
+    <ClCompile Include="MgeTextInputRules_test.cpp" />
+    <ClCompile Include="MgeWidget_test.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -78,11 +86,11 @@
     <ProjectReference Include="..\MGE_core\MGE_core.vcxproj">
       <Project>{2e95b73e-55c6-4002-8edb-4b7d733ee9c0}</Project>
     </ProjectReference>
-    <ProjectReference Include="..\MGE_GUI\MGE_GUI.vcxproj">
-      <Project>{5f819eed-a414-41a4-aaa6-09d2e0c7a789}</Project>
-    </ProjectReference>
     <ProjectReference Include="..\ML_wrapper\ML_wrapper.vcxproj">
       <Project>{d8b8283e-aa69-44fc-84d4-d974c6bb67e6}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\MGE_GUI\MGE_GUI.vcxproj">
+      <Project>{5f819eed-a414-41a4-aaa6-09d2e0c7a789}</Project>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

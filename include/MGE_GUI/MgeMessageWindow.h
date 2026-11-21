@@ -103,8 +103,8 @@ public:
 	/**border of the window and of all buttons*/
 	void setBorderColor(const MgeColor& newColor);
 	[[nodiscard]] MgeColor getBorderColor() const noexcept;
-
-	void initialize() noexcept override;
+protected:
+	void onInitialize() override;
 
 private:
 	using MessagePart = std::variant<MgeMessageLabel, MgeMessageButton>;

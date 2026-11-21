@@ -1,5 +1,7 @@
 #include "Trigger.h"
 
+#include <cmath>
+
 namespace CollisionSystem
 {
 	static mgeType::Size<size_t> g_cellSize = mgeType::Size<size_t>(5000, 5000);
@@ -14,7 +16,8 @@ namespace CollisionSystem
 			g_cellSize = mgeType::Size<size_t>((std::max)(g_cellSize.width, (size_t)1), (std::max)(g_cellSize.height, (size_t)1));
 		}
 
-		return CellId(static_cast<int>(position.x / (float)g_cellSize.width), static_cast<int>(position.y / (float)g_cellSize.height));
+		return CellId(static_cast<int>(std::floor(position.x / (float)g_cellSize.width)),
+			static_cast<int>(std::floor(position.y / (float)g_cellSize.height)));
 	}
 
 	void setCellSize(mgeType::Size<size_t> newCellSize) noexcept

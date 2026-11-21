@@ -31,7 +31,7 @@ MGE_COMPONENT MgeBasicActor::editComponent(uint64_t type) noexcept
 		auto it = std::lower_bound(components.begin(), components.end(), type, [](const MGE_COMPONENT component, uint64_t type_id)
 			{ return component->getType() < type_id; });
 
-		if (it == components.end())
+		if (it == components.end() || (*it)->getType() != type)
 		{
 			_ASSERT(false);
 			return nullptr;

@@ -21,6 +21,12 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MGE", "MGE\MGE.vcxproj", "{
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "uTest_MGE_GUI", "uTest_MGE_GUI\uTest_MGE_GUI.vcxproj", "{FBDA53C2-F556-4AEB-AC8F-23B4F6B937F3}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "uTest_MGE_core", "uTest_MGE_core\uTest_MGE_core.vcxproj", "{2DA83CB3-F258-421B-ABFC-5974B3D34A97}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "uTest_ML_wrapper", "uTest_ML_wrapper\uTest_ML_wrapper.vcxproj", "{C5C85152-6CE2-4792-8A08-8BB1BEA38BE0}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "uTest_MGE", "uTest_MGE\uTest_MGE.vcxproj", "{98C27A21-1CBC-4CEE-B779-35F4F2B7192B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -47,6 +53,18 @@ Global
 		{FBDA53C2-F556-4AEB-AC8F-23B4F6B937F3}.Debug|x64.Build.0 = Debug|x64
 		{FBDA53C2-F556-4AEB-AC8F-23B4F6B937F3}.Release|x64.ActiveCfg = Release|x64
 		{FBDA53C2-F556-4AEB-AC8F-23B4F6B937F3}.Release|x64.Build.0 = Release|x64
+		{2DA83CB3-F258-421B-ABFC-5974B3D34A97}.Debug|x64.ActiveCfg = Debug|x64
+		{2DA83CB3-F258-421B-ABFC-5974B3D34A97}.Debug|x64.Build.0 = Debug|x64
+		{2DA83CB3-F258-421B-ABFC-5974B3D34A97}.Release|x64.ActiveCfg = Release|x64
+		{2DA83CB3-F258-421B-ABFC-5974B3D34A97}.Release|x64.Build.0 = Release|x64
+		{C5C85152-6CE2-4792-8A08-8BB1BEA38BE0}.Debug|x64.ActiveCfg = Debug|x64
+		{C5C85152-6CE2-4792-8A08-8BB1BEA38BE0}.Debug|x64.Build.0 = Debug|x64
+		{C5C85152-6CE2-4792-8A08-8BB1BEA38BE0}.Release|x64.ActiveCfg = Release|x64
+		{C5C85152-6CE2-4792-8A08-8BB1BEA38BE0}.Release|x64.Build.0 = Release|x64
+		{98C27A21-1CBC-4CEE-B779-35F4F2B7192B}.Debug|x64.ActiveCfg = Debug|x64
+		{98C27A21-1CBC-4CEE-B779-35F4F2B7192B}.Debug|x64.Build.0 = Debug|x64
+		{98C27A21-1CBC-4CEE-B779-35F4F2B7192B}.Release|x64.ActiveCfg = Release|x64
+		{98C27A21-1CBC-4CEE-B779-35F4F2B7192B}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

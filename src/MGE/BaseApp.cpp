@@ -264,10 +264,7 @@ void BaseApp::addScreenToGui(std::shared_ptr<MgeScreen> screen)
 {
 	_ASSERT(screen && !screen->isInitialized()); //initialize only once! (or wrong ptr)
     if (screen && !screen->isInitialized())
-    {
-        screen->initializeSelf(screen);
 		screen->initialize(); //can be overridden
-    }
 }
 
 std::shared_ptr<MgeScreen> BaseApp::getActualScreen() const noexcept

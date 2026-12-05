@@ -26,16 +26,10 @@ private:
 	std::vector<MGE_COMPONENT>& editComponents() noexcept;
 };
 
-class MgeActor : public MgeBasicActor
+class MgeActor : public MgeBasicActor, public std::enable_shared_from_this<MgeActor>
 {
 public:
-	MgeActor(FPoint pos, std::shared_ptr<MgeActor> parent = std::shared_ptr<MgeActor>())
-	{
-		createMgeDefaultComponent();
-
-		setRelativePosition(pos);
-		setParent(parent);
-	}
+	MgeActor(const FPoint& pos = FPoint());
 
 	void setRelativePosition(const FPoint& newPosition) noexcept;
 	void setAbsolutePosition(const FPoint& newPosition) noexcept;
@@ -49,8 +43,6 @@ public:
 
 	[[nodiscard]] float getRelativeRotation() const noexcept;
 	[[nodiscard]] float getAbsoluteRotation() const noexcept;
-
-	void setParent(const std::shared_ptr<MgeActor>& newParent = std::shared_ptr<MgeActor>()) noexcept;
 	[[nodiscard]] const std::shared_ptr<MgeActor> getParent() const noexcept;
 
 	//get the last parent in the queue of parents
@@ -78,6 +70,8 @@ protected:
 	{
 		eventsLifeTimeObserver.addToken<Event>(std::forward<Function>(fce));
 	}
+
+	std::shared_ptr<MgeActor> getSelf() noexcept;
 
 	[[nodiscard]] size_t getEventBindingsCount() const;
 	void removeAllEventBindings();

@@ -45,13 +45,13 @@ public:
 	void setCloseButton(std::shared_ptr<MgeButton> closeButton) noexcept;
 	[[nodiscard]] mge::Button getCloseButton();
 
-	void initialize() noexcept override;
-
 	/**window (with all its content) is drawn and hit-tested above all other windows in the same layer*/
 	void bringToFront() noexcept;
 	[[nodiscard]] bool isInFront() const noexcept;
 	//each window has its own draw group, it is not inherited from the parent
 	[[nodiscard]] bool ownsDrawGroup() const noexcept override;
+protected:
+	void onInitialize() override;
 
 private:
 

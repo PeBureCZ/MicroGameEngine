@@ -86,7 +86,7 @@ mge::Button MgeWindow::getCloseButton()
 	return m_closeButton.lock();
 }
 
-void MgeWindow::initialize() noexcept
+void MgeWindow::onInitialize()
 {
 	try
 	{
@@ -124,7 +124,6 @@ namespace mge
 	Window mge::createEmptyWindow(const FPoint& newPosition, const ISize& size, GraphicItemLayer layer, MgeColor color)
 	{
 		auto newWindow = std::make_shared<MgeWindow>(newPosition, size, layer, color);
-		newWindow->initializeSelf(newWindow);
 		newWindow->initialize();
 		return newWindow;
 	}
@@ -137,7 +136,6 @@ namespace mge
 
 		_ASSERT(content.use_count() == 1); // content should live only there
 		auto newWindow = std::make_shared<MgeWindow>(newPosition, content->getSize(), layer, MgeColor(0, 0, 0, 0));
-		newWindow->initializeSelf(newWindow);
 
 		if (closeButton)
 			newWindow->setCloseButton(closeButton);
@@ -145,6 +143,7 @@ namespace mge
 		newWindow->addWidget(std::move(content));
 		auto& colVec = newWindow->editCollisions();
 		colVec = std::move(snapCollision);
+		newWindow->initialize();
 		return newWindow;
 	}
 }

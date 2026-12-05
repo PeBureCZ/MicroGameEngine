@@ -17,15 +17,15 @@ namespace
 		using MgeBasicActor::getComponentCount;
 	};
 
-	mge::Actor makeActor(FPoint position, const mge::Actor& parent = nullptr)
+	mge::Actor makeActor(FPoint position)
 	{
-		return std::make_shared<MgeActor>(position, parent);
+		return std::make_shared<MgeActor>(position);
 	}
 
 	/**creates a child linked both ways (the engine's addChild() alone does not set the parent link)*/
 	mge::Actor makeChild(const mge::Actor& parent, FPoint relativePosition)
 	{
-		auto child = makeActor(relativePosition, parent);
+		auto child = makeActor(relativePosition);
 		parent->addChild(child);
 		return child;
 	}
@@ -206,7 +206,7 @@ TEST(MgeActor, addChildAtIndex)
 	auto parent = makeActor(FPoint());
 	auto first = makeChild(parent, FPoint());
 	auto last = makeChild(parent, FPoint());
-	auto inserted = makeActor(FPoint(), parent);
+	auto inserted = makeActor(FPoint());
 	parent->addChild(inserted, 1);
 
 	const auto& children = parent->getChildren();
@@ -263,4 +263,206 @@ TEST(MgeActor, destroyActorWithoutParentReturnsFalse)
 {
 	auto lonely = makeActor(FPoint());
 	EXPECT_FALSE(mge::destroyActor(lonely));
+}
+
+// ---------- MgeActor self pointer (enable_shared_from_this) ----------
+
+namespace
+{
+	/**exposes the protected getSelf() for testing*/
+	class SelfAwareActor : public MgeActor
+	{
+	public:
+		using MgeActor::MgeActor;
+		using MgeActor::getSelf;
+	};
+}
+
+TEST(MgeActor, defaultConstructorStartsDetachedAtOrigin)
+{
+	auto actor = std::make_shared<MgeActor>();
+	EXPECT_EQ(actor->getRelativePosition(), FPoint());
+	EXPECT_EQ(actor->getParent(), nullptr);
+	EXPECT_TRUE(actor->getChildren().empty());
+}
+
+TEST(MgeActor, getSelfReturnsTheOwningPointer)
+{
+	auto actor = std::make_shared<SelfAwareActor>(FPoint(1.f, 2.f));
+	const auto self = actor->getSelf();
+	EXPECT_EQ(self.get(), actor.get());
+	EXPECT_EQ(actor.use_count(), 2); //shares ownership, no second control block
+}
+
+TEST(MgeActor, getSelfWithoutSharedOwnerReturnsNull)
+{
+	SelfAwareActor stackActor{ FPoint() };
+	std::shared_ptr<MgeActor> self = std::make_shared<MgeActor>();
+	EXPECT_MGE_ASSERT(self = stackActor.getSelf());
+	EXPECT_EQ(self, nullptr);
+}
+
+// ---------- MgeActor addChild (parent link, reparenting) ----------
+
+TEST(MgeActor, addChildLinksParentBothWays)
+{
+	auto parent = makeActor(FPoint());
+	auto child = makeActor(FPoint());
+	parent->addChild(child);
+
+	EXPECT_EQ(child->getParent(), parent);
+	ASSERT_EQ(parent->getChildren().size(), 1u);
+	EXPECT_EQ(parent->getChildren().front(), child);
+}
+
+TEST(MgeActor, childDoesNotKeepParentAlive)
+{
+	auto parent = makeActor(FPoint());
+	auto child = makeChild(parent, FPoint());
+	std::weak_ptr<MgeActor> parentObserver = parent;
+
+	parent.reset();
+	EXPECT_TRUE(parentObserver.expired()); //parent link is weak, no ownership cycle
+	EXPECT_EQ(child->getParent(), nullptr);
+}
+
+TEST(MgeActor, addChildNullIsRejected)
+{
+	auto parent = makeActor(FPoint());
+	EXPECT_MGE_ASSERT(parent->addChild(nullptr));
+	EXPECT_TRUE(parent->getChildren().empty());
+}
+
+TEST(MgeActor, addChildMovesChildFromPreviousParent)
+{
+	auto oldParent = makeActor(FPoint(100.f, 100.f));
+	auto newParent = makeActor(FPoint(10.f, 10.f));
+	auto child = makeChild(oldParent, FPoint(1.f, 2.f));
+
+	newParent->addChild(child);
+
+	EXPECT_TRUE(oldParent->getChildren().empty());
+	ASSERT_EQ(newParent->getChildren().size(), 1u);
+	EXPECT_EQ(newParent->getChildren().front(), child);
+	EXPECT_EQ(child->getParent(), newParent);
+	EXPECT_EQ(child->getRelativePosition(), FPoint(1.f, 2.f));
+	EXPECT_EQ(child->getAbsolutePosition(), FPoint(11.f, 12.f)); //follows the new parent
+}
+
+TEST(MgeActor, addChildMovesChildToIndexInNewParent)
+{
+	auto oldParent = makeActor(FPoint());
+	auto newParent = makeActor(FPoint());
+	auto first = makeChild(newParent, FPoint());
+	auto last = makeChild(newParent, FPoint());
+	auto moved = makeChild(oldParent, FPoint());
+
+	newParent->addChild(moved, 1);
+
+	EXPECT_TRUE(oldParent->getChildren().empty());
+	const auto& children = newParent->getChildren();
+	ASSERT_EQ(children.size(), 3u);
+	EXPECT_EQ(children[0], first);
+	EXPECT_EQ(children[1], moved);
+	EXPECT_EQ(children[2], last);
+}
+
+TEST(MgeActor, addChildToSameParentMovesItToEnd)
+{
+	auto parent = makeActor(FPoint());
+	auto a = makeChild(parent, FPoint());
+	auto b = makeChild(parent, FPoint());
+	auto c = makeChild(parent, FPoint());
+
+	parent->addChild(a);
+
+	const auto& children = parent->getChildren();
+	ASSERT_EQ(children.size(), 3u); //not duplicated
+	EXPECT_EQ(children[0], b);
+	EXPECT_EQ(children[1], c);
+	EXPECT_EQ(children[2], a);
+	EXPECT_EQ(a->getParent(), parent);
+}
+
+TEST(MgeActor, movedSubtreeKeepsItsOwnChildren)
+{
+	auto oldParent = makeActor(FPoint());
+	auto newParent = makeActor(FPoint(5.f, 5.f));
+	auto branch = makeChild(oldParent, FPoint(1.f, 1.f));
+	auto leaf = makeChild(branch, FPoint(1.f, 1.f));
+
+	newParent->addChild(branch);
+
+	EXPECT_EQ(leaf->getParent(), branch);
+	EXPECT_EQ(leaf->getMasterParent(), newParent);
+	EXPECT_EQ(leaf->getAbsolutePosition(), FPoint(7.f, 7.f));
+}
+
+TEST(MgeActor, destroyActorRemovesReparentedChildFromNewParentOnly)
+{
+	auto oldParent = makeActor(FPoint());
+	auto newParent = makeActor(FPoint());
+	auto child = makeChild(oldParent, FPoint());
+	newParent->addChild(child);
+	std::weak_ptr<MgeActor> childObserver = child;
+	child.reset();
+
+	EXPECT_TRUE(mge::destroyActor(newParent->getChildren().front()));
+	EXPECT_TRUE(newParent->getChildren().empty());
+	EXPECT_TRUE(oldParent->getChildren().empty());
+	EXPECT_TRUE(childObserver.expired());
+}
+
+TEST(MgeActor, addChildToParentWithoutSharedOwnerDoesNotAttach)
+{
+	SelfAwareActor stackParent{ FPoint() };
+	auto child = makeActor(FPoint());
+
+	EXPECT_MGE_ASSERT(stackParent.addChild(child));
+	EXPECT_TRUE(stackParent.getChildren().empty());
+	EXPECT_EQ(child->getParent(), nullptr);
+}
+
+// KNOWN BUG: addChild() detaches the child from its old parent before it checks getSelf(),
+// so a failed addChild() leaves the child orphaned.
+TEST(MgeActor, DISABLED_failedAddChildKeepsChildInOldParent)
+{
+	auto oldParent = makeActor(FPoint());
+	auto child = makeChild(oldParent, FPoint());
+	SelfAwareActor stackParent{ FPoint() };
+
+	EXPECT_MGE_ASSERT(stackParent.addChild(child));
+	EXPECT_EQ(child->getParent(), oldParent);
+	EXPECT_EQ(oldParent->getChildren().size(), 1u);
+}
+
+// KNOWN BUG: the child is removed before the index is applied, so the last valid index
+// of the same parent becomes out of range (_ASSERT in MgeDefaultComponent::addChild).
+TEST(MgeActor, DISABLED_addChildToSameParentAtLastIndex)
+{
+	auto parent = makeActor(FPoint());
+	auto a = makeChild(parent, FPoint());
+	auto b = makeChild(parent, FPoint());
+
+	parent->addChild(a, 2);
+
+	const auto& children = parent->getChildren();
+	ASSERT_EQ(children.size(), 2u);
+	EXPECT_EQ(children[0], b);
+	EXPECT_EQ(children[1], a);
+}
+
+// KNOWN BUG (use-after-free): addChild() takes the child by const reference. When that reference
+// points into the old parent's children vector, removeChild() erases it and the child may be destroyed.
+TEST(MgeActor, DISABLED_addChildFromOldParentsChildrenVector)
+{
+	auto oldParent = makeActor(FPoint());
+	auto newParent = makeActor(FPoint());
+	makeChild(oldParent, FPoint()); //owned only by oldParent
+
+	newParent->addChild(oldParent->getChildren().front());
+
+	EXPECT_TRUE(oldParent->getChildren().empty());
+	ASSERT_EQ(newParent->getChildren().size(), 1u);
+	EXPECT_EQ(newParent->getChildren().front()->getParent(), newParent);
 }

@@ -69,10 +69,11 @@ void MgeWidget::setSize(const ISize& size) noexcept
 	}
 }
 
-mge::Widget MgeWidget::getSelfPtr() const noexcept
+mge::Widget MgeWidget::getSelfPtr() noexcept
 {
-	_ASSERT(m_selfPtr.lock()); //wrong ptr management
-	return m_selfPtr.lock();
+	auto self = getSelf();
+	_ASSERT(self);
+	return std::static_pointer_cast<MgeWidget>(self);
 }
 
 FPoint MgeWidget::getAlignmentOffset() const noexcept
@@ -173,6 +174,23 @@ void MgeWidget::setOnCursorOver(VoidCallback cursorEnterFunction, VoidCallback c
 
 void MgeWidget::initialize() noexcept
 {
+	_ASSERT(!m_isInitialized);
+	if (m_isInitialized)
+		return;
+
+	m_isInitialized = true;
+	try
+	{
+		onInitialize();
+	}
+	catch (...)
+	{
+		_ASSERT(false);
+	}
+}
+
+void MgeWidget::onInitialize()
+{
 	// Could be used for custom initialization in derived classes.
 	// The event is published when adding to a parent (or to the GUI for screens),
 	// so it doesn't need to be called here.
@@ -238,7 +256,7 @@ float MgeWidget::getAutoSizeFactor() const noexcept
 
 bool MgeWidget::isInitialized() const noexcept
 {
-	return !m_selfPtr.expired();
+	return m_isInitialized;
 }
 
 void MgeWidget::layout() noexcept
@@ -269,13 +287,9 @@ void MgeWidget::addWidget(mge::Widget child, std::optional<size_t> toIndex)
 	_ASSERT(getSelfPtr() && child && getSelfPtr() != child);
 	if (getSelfPtr() && child && getSelfPtr() != child)
 	{
-		child->setParent(getSelfPtr());
 		addChild(child, toIndex);
 		if (!child->isInitialized())
-		{
-			child->initializeSelf(child);
-			child->initialize(); //can be overridden
-		}
+			child->initialize();
 
 		if (child->getAlignment() != GuiAlign::TopLeft)
 			child->setAlignment(child->getAlignment()); //re-align offset due to new parent
@@ -368,12 +382,6 @@ void MgeWidget::releaseFocus()
 WidgetId MgeWidget::getWidgetId() const noexcept
 {
 	return reinterpret_cast<WidgetId>(this);
-}
-
-void MgeWidget::initializeSelf(std::weak_ptr<MgeWidget> self)
-{
-	_ASSERT(!isInitialized());
-	m_selfPtr = self;
 }
 
 namespace mge

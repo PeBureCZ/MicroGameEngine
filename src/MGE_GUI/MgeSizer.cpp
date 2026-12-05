@@ -291,7 +291,6 @@ namespace mge
 	Sizer mge::createSizer(SizerType type)
 	{
 		auto newSizer = std::make_shared<MgeSizer>(type);
-		newSizer->initializeSelf(newSizer);
 		return newSizer;
 	}
 }

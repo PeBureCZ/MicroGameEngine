@@ -371,7 +371,6 @@ namespace mge
 	Button mge::createButton(const FPoint& position, const ISize& size, GraphicItemLayer layer)
 	{
 		auto newButton = std::make_shared<MgeButton>(position, size, layer);
-		newButton->initializeSelf(newButton);
 		return newButton;
 	}
 
@@ -379,7 +378,6 @@ namespace mge
 		const TextureId& active, const TextureId& disabled, const TextureId& activeHovered, GraphicItemLayer layer)
 	{
 		auto newButton = std::make_shared<MgeButton>(position, std::move(imgWithDefaultTexture), hovered, active, disabled, activeHovered, layer);
-		newButton->initializeSelf(newButton);
 		return newButton;
 	}
 }

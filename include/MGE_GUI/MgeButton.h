@@ -82,9 +82,13 @@ public:
 	void setButtonColors(const MgeColor& defaultColor, const MgeColor& hoveredColor, const MgeColor& disableColor,
 		const MgeColor& activeColor, const MgeColor& hoveredActiveColor);
 
-	void setButtonText(const std::string& butText, unsigned int characterSize_pxls, GuiAlign align);
-	void setButtonText(const std::string& butText);
+	// utf8
+	void setButtonText(const std::string& butText_utf8, unsigned int characterSize_pxls = DEFAULT_BUT_TEXT_FONT_SIZE, GuiAlign align = GuiAlign::MiddleCenter);
+	void editButtonText(const std::string& butText_utf8, unsigned int characterSize_pxls = -1, GuiAlign align = GuiAlign::Undefined);
+	void setButtonText(const std::wstring& butText, unsigned int characterSize_pxls = DEFAULT_BUT_TEXT_FONT_SIZE, GuiAlign align = GuiAlign::MiddleCenter);
+	void editButtonText(const std::wstring& butText, unsigned int characterSize_pxls = -1, GuiAlign align = GuiAlign::Undefined);
 	std::string getButtonText() const;
+
 	MgeText& getButtonTextObject();
 
 protected:

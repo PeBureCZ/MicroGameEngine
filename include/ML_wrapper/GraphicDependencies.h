@@ -7,6 +7,7 @@ using VerticesId = uintptr_t;
 
 enum class GuiAlign : size_t
 {
+	Undefined = 0,
 	TopLeft,
 	TopCenter,
 	TopRight,

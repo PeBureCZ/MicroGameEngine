@@ -46,7 +46,9 @@
       <AdditionalDependencies>sfml-graphics-d.lib;sfml-window-d.lib;sfml-system-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
-      <Command>xcopy /Y /I /D "$(SolutionDir)..\SFML_3.0.2\bin\*.dll" "$(TargetDir)"</Command>
+      <Command>xcopy /Y /I /D "$(SolutionDir)..\SFML_3.0.2\bin\*.dll" "$(TargetDir)"
+if not exist "$(TargetDir)Fonts" mkdir "$(TargetDir)Fonts"
+if not exist "$(TargetDir)Fonts\NotoSerifGeorgian-Regular.ttf" copy /Y "$(SolutionDir)Fonts\NotoSerifGeorgian-Regular.ttf" "$(TargetDir)Fonts\NotoSerifGeorgian-Regular.ttf"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -76,6 +78,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\uTest_common\MgeTestEnvironment.cpp" />
+    <ClCompile Include="MgeButton_test.cpp" />
     <ClCompile Include="MgeTextInputRules_test.cpp" />
     <ClCompile Include="MgeWidget_test.cpp" />
   </ItemGroup>

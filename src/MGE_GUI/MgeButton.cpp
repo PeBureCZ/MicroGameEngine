@@ -227,25 +227,43 @@ void MgeButton::setButtonColors(const MgeColor& defaultColor, const MgeColor& ho
 	applyLook();
 }
 
-void MgeButton::setButtonText(const std::string& butText, unsigned int characterSize_pxls, GuiAlign align)
+void MgeButton::setButtonText(const std::string& butText_utf8, unsigned int characterSize_pxls, GuiAlign align)
 {
-	int64_t zPos = m_buttonText ? m_buttonText->getZPosition() : mgeCore::getDefaultZPosition(mgeCore::ZPositionAdditionMode::Text);
+	int64_t zPos = m_buttonText
+		? m_buttonText->getZPosition()
+		: mgeCore::getDefaultZPosition(mgeCore::ZPositionAdditionMode::Text);
 	m_buttonText.reset();
 
-	addTextToButton(butText, characterSize_pxls, align, getTextColor(), zPos);
+	addTextToButton(butText_utf8, characterSize_pxls, align, getTextColor(), zPos);
 }
 
-void MgeButton::setButtonText(const std::string& butText)
+void MgeButton::editButtonText(const std::string& butText_utf8, unsigned int characterSize_pxls, GuiAlign align)
 {
 	if (m_buttonText)
 	{
-		m_buttonText->setText(butText);
-		m_buttonText->setAbsolutePosition(getAlignedPosition(m_buttonText->getAlign(), m_buttonText->getTextSize()));
+		m_buttonText->setText(butText_utf8);
+		GuiAlign currentAlign = (align == GuiAlign::Undefined) ? m_buttonText->getAlign() : align;
+		if (characterSize_pxls == -1)
+			characterSize_pxls = m_buttonText->getFontSize();
+		m_buttonText->setFontSize(characterSize_pxls);
+		m_buttonText->setAbsolutePosition(getAlignedPosition(currentAlign, m_buttonText->getTextSize()));
+		m_buttonText->setAlign(currentAlign);
 	}
 	else
 	{
 		_ASSERT(false);
 	}
+}
+
+void MgeButton::setButtonText(const std::wstring& butText, unsigned int characterSize_pxls, GuiAlign align)
+{
+	MgeButton::setButtonText(mgeCore::toUTF8(butText), characterSize_pxls, align);
+}
+
+void MgeButton::editButtonText(const std::wstring& butText, unsigned int characterSize_pxls, GuiAlign align)
+{
+	MgeButton::editButtonText(mgeCore::toUTF8(butText), characterSize_pxls, align);
+
 }
 
 std::string MgeButton::getButtonText() const

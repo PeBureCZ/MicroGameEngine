@@ -26,9 +26,26 @@ public:
 		: m_path(mgeCore::fromUTF8(usedPath_utf8))
 	{}
 
-	TextureId(std::wstring usedPath)
+	TextureId(std::wstring usedPath) noexcept
 		: m_path(usedPath)
 	{}
+
+	TextureId(TextureId& other) noexcept
+		: m_path(other.m_path)
+	{
+	}
+
+	TextureId(const TextureId& other) noexcept
+		: m_path(other.m_path)
+	{
+	}
+
+	TextureId(TextureId&& other) noexcept
+		: m_path(std::move(other.m_path))
+	{}
+
+	TextureId(const TextureId&& other) = delete;
+
 
 	bool operator == (const TextureId& other) const
 	{
@@ -44,6 +61,17 @@ public:
 	{
 		return m_path == other;
 	}
+
+	TextureId& operator = (const TextureId& other) = default;
+	TextureId& operator = (TextureId& other) = default;
+
+	TextureId& operator = (TextureId&& other) noexcept
+	{
+		m_path = std::move(other.m_path);
+		return *this;
+	}
+
+	TextureId& operator = (const TextureId&& other) = delete;
 
 	const std::wstring& getPath() const
 	{

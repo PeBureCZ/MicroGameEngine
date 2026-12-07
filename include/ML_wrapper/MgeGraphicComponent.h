@@ -50,6 +50,7 @@ public:
 	void setColor(const MgeColor& newColor, size_t index);
 
 	void rescaleGraphic(float scaleX, float scaleY, size_t index);
+	[[nodiscard]] std::optional<FSize> getGraphicScale(size_t index);
 	void setRotation(float rotation, size_t index);
 	void setPosition(const FPoint& position, size_t index);
 	[[nodiscard]] std::optional<FPoint> getPosition(size_t index);

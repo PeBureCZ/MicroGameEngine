@@ -11,7 +11,7 @@ MgeWidget::MgeWidget(const FPoint& newPosition, const ISize& newSize)
 	_ASSERT(newSize.width > 0 && newSize.height > 0);
 	editMgeDefaultComponent().setRelativePosition(newPosition);
 	editMgeDefaultComponent().setSize(newSize.asFloat());
-	lastLayoutSize = newSize;
+	setActualSizeAsLastLayoutSize();
 	lastLayoutAbsolutePosition = newPosition;
 }
 
@@ -166,6 +166,21 @@ void MgeWidget::setBasicCollision()
 	editCollisions().push_back(Trigger<int>(true, mgeShape::Rectangle<int>(getAbsolutePosition().asInt(), getSize())));
 }
 
+void MgeWidget::setActualSizeAsLastLayoutSize() noexcept
+{
+	m_lastLayoutSize = getSize();
+}
+
+ISize MgeWidget::getLastLayoutSize() const noexcept
+{
+	return m_lastLayoutSize;
+}
+
+bool MgeWidget::sizeIsLayouted() const noexcept
+{
+	return m_lastLayoutSize == getSize();
+}
+
 void MgeWidget::setOnCursorOver(VoidCallback cursorEnterFunction, VoidCallback cursorLeaveFunction)
 {
 	onCursorEnter = std::move(cursorEnterFunction);
@@ -278,7 +293,7 @@ void MgeWidget::layout() noexcept
 	{
 		_ASSERT(false);
 	}
-	lastLayoutSize = getSize();
+	m_lastLayoutSize = getSize();
 	lastLayoutAbsolutePosition = getAbsolutePosition();
 }
 

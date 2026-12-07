@@ -6,9 +6,11 @@ struct MlVerticesObject
 {
     sf::VertexArray m_batch;
     sf::RenderStates m_state; //transform
-    
+
 	void rescale(float scaleX, float scaleY)
     {
+		m_scaleX *= scaleX;
+		m_scaleY *= scaleY;
         for (size_t i = 0; i < m_batch.getVertexCount(); ++i)
         {
             auto& vertex = m_batch[i];
@@ -16,6 +18,13 @@ struct MlVerticesObject
             vertex.position.y *= scaleY;
         }
 	}
+
+	[[nodiscard]] float getScaleX() const noexcept { return m_scaleX; }
+	[[nodiscard]] float getScaleY() const noexcept { return m_scaleY; }
+
+private:
+    float m_scaleX = 1.f;
+    float m_scaleY = 1.f;
 };
 
 using Z_POSITION = int64_t;

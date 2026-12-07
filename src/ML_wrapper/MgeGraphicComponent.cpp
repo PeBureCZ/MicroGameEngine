@@ -212,6 +212,37 @@ void MgeGraphicComponent::rescaleGraphic(float scaleX, float scaleY, size_t inde
 	}
 }
 
+std::optional<FSize> MgeGraphicComponent::getGraphicScale(size_t index)
+{
+	_ASSERT(index < m_graphic.size());
+	if (index >= m_graphic.size())
+		return std::nullopt;
+
+	_ASSERT(m_graphic[index]);
+	if (!m_graphic[index])
+		return std::nullopt;
+
+	if (std::holds_alternative<MgeDrawable>(*m_graphic[index]))
+	{
+		auto& drawableObject = std::get<MgeDrawable>(*m_graphic[index]);
+		return drawableObject.getScale();
+	}
+	else if (std::holds_alternative<MgeImage>(*m_graphic[index]))
+	{
+		auto& img = std::get<MgeImage>(*m_graphic[index]);
+		return img.getScale();
+	}
+	else if (std::holds_alternative<MgeText>(*m_graphic[index]))
+	{
+		_ASSERT(false); //not yet
+	}
+	else
+	{ //unhandled
+		_ASSERT(false);
+	}
+	return std::nullopt;
+}
+
 void MgeGraphicComponent::setRotation(float rotation, size_t index)
 {
 	_ASSERT(index < m_graphic.size());

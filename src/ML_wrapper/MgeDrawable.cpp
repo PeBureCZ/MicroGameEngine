@@ -238,23 +238,35 @@ void MgeDrawable::rescale(float scaleX, float scaleY) noexcept
     {
         if (std::holds_alternative<MlVerticesObject>(vertices->data))
         {
-            std::get<MlVerticesObject>(vertices->data).rescale(scaleX, scaleY);
+            auto& verticesObj = std::get<MlVerticesObject>(vertices->data);
+            verticesObj.rescale(scaleX, scaleY);
             m_absolutePositionOffset.x *= scaleX;
             m_absolutePositionOffset.y *= scaleY;
         }
-        else if (std::holds_alternative<sf::Sprite>(vertices->data))
-        {
-            _ASSERT(false); //not implemented yet
-        }
-        else if (std::holds_alternative<sf::Text>(vertices->data))
-        {
-            //no rescale for sf::Text
-        }
         else
-        { // unknown type
+        { // invalid type
             _ASSERT(false); //invalid rescale request for this type of object
         }
     }
+}
+
+FSize MgeDrawable::getScale() const
+{
+    MAIN_THREAD_GUARD;
+    _ASSERT(!m_vertices.expired());
+    if (auto vertices = m_vertices.lock())
+    {
+        if (std::holds_alternative<MlVerticesObject>(vertices->data))
+        {
+            auto& verticesObj = std::get<MlVerticesObject>(vertices->data);
+            return FSize{ verticesObj.getScaleX(), verticesObj.getScaleY() };
+        }
+        else
+        { // invalid type
+            _ASSERT(false); //invalid rescale request for this type of object
+        }
+    }
+    return FSize();
 }
 
 void MgeDrawable::setVerticesColor(const MgeColor& color) noexcept

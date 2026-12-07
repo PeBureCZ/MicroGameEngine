@@ -142,7 +142,7 @@ void MgeImage::setTexture(const TextureId& newTextureId)
 	size_t layer = isValidTexture ? getLayer() : (size_t)GraphicItemLayer::DEFAULT_LAYER;
 	int64_t zPosition = isValidTexture ? getZPosition() : mgeCore::getDefaultZPosition();
 	int64_t drawGroup = isValidTexture ? getDrawGroup() : 0;
-	DSize currentScale = isValidTexture ? getScale() : DSize(1.0, 1.0);
+	FSize currentScale = isValidTexture ? getScale() : FSize(1.0, 1.0);
 	MgeColor currentColor = isValidTexture ? getColor() : MgeColor(255, 255, 255, 255);
 	currentColor.a = m_isVisible ? m_alpha : 0;
 
@@ -161,7 +161,7 @@ const std::shared_ptr<MgeLayerObject> MgeImage::getSprite() const noexcept
 	return m_sprite.lock();
 }
 
-void MgeImage::createNewSprite(size_t usedLayer, int64_t zPosition, const DSize& currentScale, const MgeColor& currentColor)
+void MgeImage::createNewSprite(size_t usedLayer, int64_t zPosition, const FSize& currentScale, const MgeColor& currentColor)
 {
 	_ASSERT(m_sprite.expired());
 	if (!m_sprite.expired())
@@ -335,7 +335,7 @@ void MgeImage::rescale(float scaleX, float scaleY) const
 	}
 }
 
-DSize MgeImage::getScale() const
+FSize MgeImage::getScale() const
 {
 	_ASSERT(!m_sprite.expired());
 	if (auto sprite = m_sprite.lock())
@@ -343,14 +343,14 @@ DSize MgeImage::getScale() const
 		if (std::holds_alternative<sf::Sprite>(sprite->data))
 		{
 			const auto scale = std::get<sf::Sprite>(sprite->data).getScale();
-			return DSize(scale.x, scale.y);
+			return FSize(static_cast<float>(scale.x), static_cast<float>(scale.y));
 		}
 		else
 		{
 			_ASSERT(false);
 		}
 	}
-	return DSize(1.f, 1.f);
+	return FSize(0.f, 0.f);
 }
 
 bool MgeImage::isValid() const noexcept

@@ -42,6 +42,7 @@ public:
     void moveAbsolutePosition(const FPoint& movedPosBy);
 
 	void rescale(float scaleX, float scaleY) noexcept;
+    [[nodiscard]] FSize getScale() const;
 
     [[nodiscard]] size_t getLayer() const noexcept;
     void setLayer(size_t newLayer);

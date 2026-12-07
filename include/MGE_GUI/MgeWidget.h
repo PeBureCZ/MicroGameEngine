@@ -99,7 +99,6 @@ protected:
 	virtual void applyDrawGroupToGraphics() noexcept;
 
 	FPoint lastLayoutAbsolutePosition;
-	ISize lastLayoutSize;
 	FPoint getAlignmentOffset() const noexcept;
 
 	//to call specific defined function (eg. from another widget)
@@ -108,6 +107,10 @@ protected:
 	virtual void onCursorLeaveCall() noexcept;
 
 	void setBasicCollision();
+
+	void setActualSizeAsLastLayoutSize() noexcept;
+	[[nodiscard]] ISize getLastLayoutSize() const noexcept;
+	[[nodiscard]] bool sizeIsLayouted() const noexcept;
 
 private:
 
@@ -120,6 +123,8 @@ private:
 	bool m_isFocusable = false;
 	ISize m_minSize = ISize(1, 1);
 	ISize m_maxSize = ISize(7680, 4320);
+	ISize m_lastLayoutSize;
+
 	float m_autoSizeFactor = 1.0f; //default value, can be changed by user
 	bool m_isUnderMouseCursor = false;
 	int64_t m_drawGroup = 0;

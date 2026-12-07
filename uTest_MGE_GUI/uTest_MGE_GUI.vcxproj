@@ -79,6 +79,7 @@ if not exist "$(TargetDir)Fonts\NotoSerifGeorgian-Regular.ttf" copy /Y "$(Soluti
   <ItemGroup>
     <ClCompile Include="..\uTest_common\MgeTestEnvironment.cpp" />
     <ClCompile Include="MgeButton_test.cpp" />
+    <ClCompile Include="MgeFrame_test.cpp" />
     <ClCompile Include="MgeTextInputRules_test.cpp" />
     <ClCompile Include="MgeWidget_test.cpp" />
   </ItemGroup>

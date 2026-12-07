@@ -55,7 +55,7 @@ public:
 	void setLayer(size_t newLayer);
 
 	void rescale(float scaleX, float scaleY) const;
-	[[nodiscard]] DSize getScale() const;
+	[[nodiscard]] FSize getScale() const;
 	[[nodiscard]] bool isValid() const noexcept;
 
 	static [[nodiscard]] MgeImage loadTexture(const std::string& path, size_t layer = GraphicItemLayer::DEFAULT_LAYER);
@@ -83,7 +83,7 @@ public:
 
 private:
 
-	void createNewSprite(size_t usedLayer, int64_t zPosition = mgeCore::getDefaultZPosition(), const DSize& currentScale = DSize(1.0, 1.0),
+	void createNewSprite(size_t usedLayer, int64_t zPosition = mgeCore::getDefaultZPosition(), const FSize& currentScale = FSize(1.0f, 1.0f),
 		const MgeColor& currentColor = MgeColor(255, 255, 255, 255));
 	void destroySprite() noexcept;
 	void copySpriteFrom(const MgeImage& other);

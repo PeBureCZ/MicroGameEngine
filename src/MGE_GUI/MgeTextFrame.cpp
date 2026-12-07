@@ -154,11 +154,11 @@ void MgeTextFrame::layout() noexcept
 	if (m_frameTexts.size() > 0)
 	{
 		auto differencePos = getAbsolutePosition() - lastLayoutAbsolutePosition;
-		const auto sizeChanged = (lastLayoutSize != getSize());
+		const bool sizeIsChanged = !sizeIsLayouted();
 
 		for (auto& text : m_frameTexts)
 		{
-			if (sizeChanged)
+			if (sizeIsChanged)
 				text.setAbsolutePosition(getAlignedPosition(usedAlign, text.getTextSize()));
 			else
 				text.setAbsolutePosition(text.getAbsolutePosition() + differencePos.asInt());

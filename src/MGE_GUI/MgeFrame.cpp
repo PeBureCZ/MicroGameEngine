@@ -23,6 +23,7 @@ MgeFrame::MgeFrame(const FPoint& newPosition, const TextureId& textureId, Graphi
 {
 	auto newImage = MgeImage(textureId, layer, newPosition.asFloat());;
 	setSize(newImage.getSize());
+	setActualSizeAsLastLayoutSize();
 	std::shared_ptr<MgeGraphicComponent> graphic = std::make_shared<MgeGraphicComponent>(std::move(newImage));
 	addComponent(std::move(graphic));
 }
@@ -211,6 +212,7 @@ void MgeFrame::layout() noexcept
 	{
 		auto differencePos = getAbsolutePosition() - lastLayoutAbsolutePosition;
 
+		ISize lastLayoutSize = getLastLayoutSize();
 		const auto sizeChanged = (lastLayoutSize != getSize());
 		_ASSERT(lastLayoutSize.width > 0.0001 && lastLayoutSize.height > 0.0001);
 		float scaleX = (lastLayoutSize.width > 0.0001)

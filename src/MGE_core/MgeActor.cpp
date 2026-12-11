@@ -4,6 +4,11 @@
 
 constexpr size_t USE_BINARY_SEARCH_WITH_SIZE = 16;
 
+namespace
+{
+	size_t g_maxChildCount = 1000;
+}
+
 const std::vector<MGE_COMPONENT>& MgeBasicActor::getComponents() const noexcept
 {
 	return m_components;
@@ -128,24 +133,49 @@ std::vector<std::shared_ptr<MgeActor>>& MgeActor::editChildren() noexcept
 	return editMgeDefaultComponent().editChildren();
 }
 
+void MgeActor::setActorMaxChild_global(size_t maxCount)
+{
+	g_maxChildCount = maxCount;
+}
+
 void MgeActor::addChild(std::shared_ptr<MgeActor> child, std::optional<size_t> toIndex) noexcept
 {
-	_ASSERT(child);
-	if (!child)
+	auto self = getSelf();
+	_ASSERT(child && self && self != child);
+	if (!child || !self || self == child)
 		return;
+
+	if (editChildren().size() >= g_maxChildCount)
+	{
+		_ASSERT(false); //exceeds max child count
+		return;
+	}
 
 	try
 	{
-		//order is important!
+		mge::Actor recursionCheck = self;
+		size_t counter = 0;
+		while (auto nextParent = recursionCheck->getParent())
+		{
+			if (nextParent == child)
+			{
+				_ASSERT(false); //recursion detected
+				return;
+			}
+			recursionCheck = nextParent;
+			if (++counter > g_maxChildCount)
+			{
+				_ASSERT(false); //too deep recursion
+				return;
+			}
+		}
+
 		if (auto oldParentOfChild = child->editParent())
 		{
 			[[maybe_unused]] bool removedCorrectly = oldParentOfChild->removeChild(child);
 			_ASSERT(removedCorrectly);
 		}
 
-		//order is important!
-		auto self = getSelf();
-		_ASSERT(self);
 		if (self)
 		{
 			child->editMgeDefaultComponent().setParent(self);
@@ -260,7 +290,8 @@ namespace mge
 		if (!actor)
 			return removed;
 
-		while (actor->editChildren().size() != 0)
+		size_t counter = actor->editChildren().size() + g_maxChildCount + 1; //to eliminate infinite recursion in case of a any kind of bug
+		while (actor->editChildren().size() != 0 && --counter > 0)
 		{
 			mge::Actor child = actor->editChildren().front();
 			_ASSERT(child);
@@ -270,10 +301,8 @@ namespace mge
 
 		if (auto parent = actor->getParent())
 		{
-			MgeObjectId id = actor->getId();
 			std::weak_ptr<MgeActor> observer = actor;
-			actor.reset();
-			removed = parent->removeChild(id); //remove self in parent vector (owner)
+			removed = parent->removeChild(std::move(actor)); //remove self in parent vector (owner)
 			_ASSERT(removed);
 			_ASSERT(observer.expired()); //destroyed actor is still held by someone else (leak / dangling owner)
 		}

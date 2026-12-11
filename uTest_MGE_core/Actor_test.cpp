@@ -461,7 +461,6 @@ TEST(MgeActor, addChildWithWrongIndex)
 
 TEST(MgeActor, addChildFromOldParentsChildrenVector)
 {
-
 	auto oldParent = makeActor(FPoint());
 	auto newParent = makeActor(FPoint());
 	makeChild(oldParent, FPoint()); //owned only by oldParent
@@ -473,4 +472,57 @@ TEST(MgeActor, addChildFromOldParentsChildrenVector)
 	EXPECT_TRUE(oldParent->getChildren().empty());
 	ASSERT_EQ(newParent->getChildren().size(), 1);
 	EXPECT_EQ(newParent->getChildren().front()->getParent(), newParent);
+}
+
+TEST(MgeActor, childParentRecursion)
+{
+	{
+		auto a = makeActor(FPoint());
+		auto b = makeActor(FPoint());
+		auto c = makeActor(FPoint());
+		a->addChild(b);
+		b->addChild(c);
+		EXPECT_MGE_ASSERT(c->addChild(a)); //should assert and not create a recursion
+	}
+
+	{
+		auto a = makeActor(FPoint());
+		auto b = makeActor(FPoint());
+		auto c = makeActor(FPoint());
+		auto d = makeActor(FPoint());
+		auto e = makeActor(FPoint());
+		auto f = makeActor(FPoint());
+		auto g = makeActor(FPoint());
+		auto h = makeActor(FPoint());
+		a->addChild(b);
+		b->addChild(c);
+		c->addChild(d);
+		d->addChild(e);
+		e->addChild(f);
+		f->addChild(g);
+		g->addChild(h);
+		EXPECT_MGE_ASSERT(h->addChild(a)); //should assert and not create a recursion
+		EXPECT_EQ(a->getParent(), nullptr); //a is still the root and has no parent
+		EXPECT_EQ(h->getChildren().size(), 0);
+	}
+}
+
+TEST(MgeActor, failWithLotOfParents)
+{
+	auto makeAlotOfActors = []()
+		{
+			constexpr int MAX_ACTORS = 500;
+			MgeActor::setActorMaxChild_global(MAX_ACTORS);
+			mge::Actor lastActor = makeActor(FPoint());
+			std::vector<mge::Actor> actors;
+			for (int i = 0; i < MAX_ACTORS * 2 + 1; ++i)
+			{
+				auto newActor = makeActor(FPoint());
+				lastActor->addChild(newActor);
+				lastActor = newActor;
+				actors.emplace_back(newActor);
+			}
+		};
+
+	EXPECT_MGE_ASSERT(makeAlotOfActors());
 }

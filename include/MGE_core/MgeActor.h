@@ -51,6 +51,7 @@ public:
 
 	[[nodiscard]] const std::vector<std::shared_ptr<MgeActor>>& getChildren() const noexcept;
 	[[nodiscard]] std::vector<std::shared_ptr<MgeActor>>& editChildren() noexcept;
+	static void setActorMaxChild_global(size_t maxCount = 1000);
 	void addChild(std::shared_ptr<MgeActor> child, std::optional<size_t> toIndex = std::nullopt) noexcept;
 	[[nodiscard]] bool removeChild(std::shared_ptr<MgeActor> child);
 	[[nodiscard]] bool removeChild(MgeObjectId childId);
@@ -83,7 +84,6 @@ private:
 
 	ObserverTokens eventsLifeTimeObserver;
 	FPoint m_relativeOffset;
-
 	std::shared_ptr<MgeDefaultComponent> defaultActorData;
 };
 

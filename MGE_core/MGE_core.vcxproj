@@ -26,6 +26,7 @@
     <ClInclude Include="..\include\MGE_core\Trigger.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\src\MGE_core\EventSystem.cpp" />
     <ClCompile Include="..\src\MGE_core\GlobalFunctions.cpp" />
     <ClCompile Include="..\src\MGE_core\MgeActor.cpp" />
     <ClCompile Include="..\src\MGE_core\MgeAppIcon.cpp" />

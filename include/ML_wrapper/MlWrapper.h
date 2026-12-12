@@ -41,7 +41,7 @@ namespace ML_wrapper
         void clear();
         void displayActualFrame();
         void drawContent();
-        void resetMainWindow();
+        void removeMainWindow();
 
         void removeMgeLayerObject(const std::shared_ptr<MgeLayerObject> removedObject);
         void changeLayerOfMgeObject(std::shared_ptr<MgeLayerObject> mgeObject, size_t newLayer);
@@ -50,7 +50,7 @@ namespace ML_wrapper
         [[nodiscard]] const IPoint& getCursorGuiPosition() const noexcept;
         void addMgeLayerObject(const std::shared_ptr<MgeLayerObject> newObject);
 
-        [[nodiscard]] mgeType::Size<int> getRenderWindowSize() const noexcept;
+        [[nodiscard]] std::optional<ISize> getRenderWindowSize() const noexcept;
         [[nodiscard]] std::shared_ptr<sf::RenderWindow> getRenderWindow() noexcept;
 
         void setWindowTitle(const std::wstring& newTitle);
@@ -89,14 +89,9 @@ namespace ML_wrapper
 
         void sortLayerByGroupAndZ_delayed(size_t layer);
 
-        const sf::Texture& appendTexture(const MgeImage& image);
-        [[nodiscard]] mgeType::Size<int> getTextureSize(TextureId id);
-
         ~MlWrapper();
 
     private:
-
-        void removeTexture(TextureId textureId);
         void doSortLayerIfNeeded(MgeLayer& layer);
         void createLayerIfNeeded(size_t layer);
         /**views follow the render window size*/
@@ -109,15 +104,11 @@ namespace ML_wrapper
             getEventSystem().pushEvent(std::forward<Event>(ev));
         }
 
+        std::shared_ptr<sf::RenderWindow> m_mainWindow;
         std::mutex delayedSortMutex;
         std::vector<size_t> delayedSort; //used to store "do sort" during next app tick
 
 		MGE_LAYERS layers;
-
-        using TEXTURE_COUNT = size_t;
-        using TEXTURE_OBJECT = std::pair<TEXTURE_COUNT, sf::Texture>;
-        using TEXTURES = std::unordered_map<TextureId, TEXTURE_OBJECT>;
-        TEXTURES textures;
 
         sf::View worldView;
         sf::View guiView;
@@ -138,7 +129,8 @@ namespace ML_wrapper
         IPoint m_windowedPosition;
     };
 
-    [[nodiscard]] bool initializeMlWrapper(bool fullscreen, const std::wstring& appName = DEFAULT_WINDOW_TITLE.data());
+	// allow reset of the global MlWrapper instance (e.g. for unit tests)
+    void initializeMlWrapper(bool fullscreen, const std::wstring& appName = DEFAULT_WINDOW_TITLE.data());
     std::shared_ptr<ML_wrapper::MlWrapper> getGlobalMlWrapper();
 }
 

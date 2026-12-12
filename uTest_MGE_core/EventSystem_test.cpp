@@ -1,11 +1,16 @@
 #include "gtest/gtest.h"
 
+#include <chrono>
+#include <memory>
+#include <stdexcept>
 #include <string>
 #include <thread>
 #include <vector>
 
 #include "EventSystem.h"
 #include "GlobalEvents.h"
+
+#include "../uTest_common/MgeTestEnvironment.h"
 
 namespace
 {
@@ -22,6 +27,18 @@ namespace
 		std::string m_text;
 	};
 
+	//dedicated type for tests that inspect the subscription map (no other test uses it)
+	struct PingEvent
+	{
+		MGE_EVENT_TYPE = MgeEventType::lastMgeReserved + 1003;
+	};
+
+	//used only by the GC test, so the subscription count for it is exact
+	struct GcEvent
+	{
+		MGE_EVENT_TYPE = MgeEventType::lastMgeReserved + 1005;
+	};
+
 	/**the event queue is global: start and finish every test with an empty queue*/
 	class EventSystemTest : public ::testing::Test
 	{
@@ -36,6 +53,31 @@ namespace
 				(void)events.pullEvent();
 		}
 	};
+
+	/**waits until pred() is true, at most timeout; returns the last pred() result*/
+	template<typename Pred>
+	bool waitFor(Pred pred, std::chrono::milliseconds timeout = std::chrono::seconds(2))
+	{
+		const auto deadline = std::chrono::steady_clock::now() + timeout;
+		size_t counter = 0;
+		while (!pred() && ++counter <= 100)
+		{
+			if (std::chrono::steady_clock::now() >= deadline)
+				return pred();
+			std::this_thread::sleep_for(std::chrono::milliseconds(5));
+		}
+		return counter <= 100;
+	}
+
+	[[nodiscard]] bool resetEventSystem_local()
+	{
+#ifdef MGE_TESTING
+		FOR_TESTING_ONLY::resetEventSystemInstance();
+		return true;
+#else
+		return false;
+#endif
+	}
 }
 
 // ---------- EventDataHandler ----------
@@ -55,10 +97,31 @@ TEST(EventDataHandler, storesTypeAndData)
 	EXPECT_EQ(data->m_text, "hello");
 }
 
-// ---------- queue ----------
-
-TEST_F(EventSystemTest, queueIsFifo)
+TEST(EventDataHandler, moveTransfersTypeAndData)
 {
+	EventDataHandler source(TextEvent{ "moved" });
+	EventDataHandler target(std::move(source));
+	EXPECT_EQ(target.getType(), TextEvent::mgeEventType);
+	const TextEvent* data = target.get<TextEvent>();
+	ASSERT_NE(data, nullptr);
+	EXPECT_EQ(data->m_text, "moved");
+}
+
+TEST(EventDataHandler, wrongTypeGetReturnsNullAndAsserts)
+{
+	const EventDataHandler handler(NumberEvent{ 3 });
+	EXPECT_MGE_ASSERT(EXPECT_EQ(handler.get<TextEvent>(), nullptr));
+}
+
+TEST(EventDataHandler, defaultHandlerGetReturnsNullAndAsserts)
+{
+	const EventDataHandler handler;
+	EXPECT_MGE_ASSERT(EXPECT_EQ(handler.get<NumberEvent>(), nullptr));
+}
+
+TEST(EventSystemTest, queueIsFifo)
+{
+	EXPECT_TRUE(resetEventSystem_local());
 	auto& events = getEventSystem();
 	EXPECT_TRUE(events.isEmpty());
 
@@ -75,25 +138,48 @@ TEST_F(EventSystemTest, queueIsFifo)
 	EXPECT_EQ(events.getEventCount(), 0u);
 }
 
-TEST_F(EventSystemTest, pullFromEmptyQueueReturnsEmptyEvent)
+TEST(EventSystemTest, pullFromEmptyQueueReturnsEmptyEvent)
 {
+	EXPECT_TRUE(resetEventSystem_local());
 	EXPECT_EQ(getEventSystem().pullEvent().getType(), 0u);
 }
 
-TEST_F(EventSystemTest, eventsCanBePushedFromWorkerThread)
+TEST(EventSystemTest, eventsCanBePushedFromWorkerThread)
 {
+	EXPECT_TRUE(resetEventSystem_local());
 	std::thread worker([] { getEventSystem().pushEvent(NumberEvent{ 42 }); });
 	worker.join();
-
 	auto& events = getEventSystem();
-	ASSERT_EQ(events.getEventCount(), 1u);
+	ASSERT_EQ(events.getEventCount(), 1);
 	EXPECT_EQ(events.pullEvent().get<NumberEvent>()->m_value, 42);
+}
+
+TEST(EventSystemTest, concurrentPushesAreAllQueued)
+{
+	EXPECT_TRUE(resetEventSystem_local());
+	auto& events = getEventSystem();
+	constexpr int THREADS = 4;
+	constexpr int PER_THREAD = 250;
+
+	std::vector<std::thread> workers;
+	for (int t = 0; t < THREADS; ++t)
+		workers.emplace_back([&events]
+		{
+			for (int i = 0; i < PER_THREAD; ++i)
+				events.pushEvent(NumberEvent{ i });
+		});
+	for (auto& worker : workers)
+		worker.join();
+
+	EXPECT_EQ(events.getEventCount(), static_cast<size_t>(THREADS * PER_THREAD));
+	EXPECT_FALSE(events.isEmpty());
 }
 
 // ---------- subscriptions ----------
 
-TEST_F(EventSystemTest, publishCallsSubscribersOfThatTypeOnly)
+TEST(EventSystemTest, publishCallsSubscribersOfThatTypeOnly)
 {
+	EXPECT_TRUE(resetEventSystem_local());
 	ObserverTokens tokens;
 	std::vector<int> numbers;
 	std::vector<std::string> texts;
@@ -109,12 +195,12 @@ TEST_F(EventSystemTest, publishCallsSubscribersOfThatTypeOnly)
 	EXPECT_EQ(texts, (std::vector<std::string>{ "abc" }));
 }
 
-TEST_F(EventSystemTest, queuedEventsAreDeliveredWhenPublished)
+TEST(EventSystemTest, queuedEventsAreDeliveredWhenPublished)
 {
+	EXPECT_TRUE(resetEventSystem_local());
 	ObserverTokens tokens;
 	int sum = 0;
 	tokens.addToken<NumberEvent>([&sum](const NumberEvent& e) { sum += e.m_value; });
-
 	auto& events = getEventSystem();
 	events.pushEvent(NumberEvent{ 3 });
 	events.pushEvent(NumberEvent{ 4 });
@@ -124,8 +210,23 @@ TEST_F(EventSystemTest, queuedEventsAreDeliveredWhenPublished)
 	EXPECT_EQ(sum, 7);
 }
 
-TEST_F(EventSystemTest, removedTokenStopsDelivery)
+TEST(EventSystemTest, subscribersAreCalledInRegistrationOrder)
 {
+	EXPECT_TRUE(resetEventSystem_local());
+	ObserverTokens tokens;
+	std::vector<int> order;
+	tokens.addToken<PingEvent>([&order](const PingEvent&) { order.push_back(1); });
+	tokens.addToken<PingEvent>([&order](const PingEvent&) { order.push_back(2); });
+	tokens.addToken<PingEvent>([&order](const PingEvent&) { order.push_back(3); });
+
+	getEventSystem().publishEvent(EventDataHandler(PingEvent{}));
+
+	EXPECT_EQ(order, (std::vector<int>{ 1, 2, 3 }));
+}
+
+TEST(EventSystemTest, removedTokenStopsDelivery)
+{
+	EXPECT_TRUE(resetEventSystem_local());
 	ObserverTokens tokens;
 	int calls = 0;
 	const auto id = tokens.addToken<NumberEvent>([&calls](const NumberEvent&) { ++calls; });
@@ -142,8 +243,9 @@ TEST_F(EventSystemTest, removedTokenStopsDelivery)
 	EXPECT_EQ(calls, 1);
 }
 
-TEST_F(EventSystemTest, removeAllTokensStopsDelivery)
+TEST(EventSystemTest, removeAllTokensStopsDelivery)
 {
+	EXPECT_TRUE(resetEventSystem_local());
 	ObserverTokens tokens;
 	int calls = 0;
 	tokens.addToken<NumberEvent>([&calls](const NumberEvent&) { ++calls; });
@@ -158,8 +260,9 @@ TEST_F(EventSystemTest, removeAllTokensStopsDelivery)
 	EXPECT_EQ(calls, 2);
 }
 
-TEST_F(EventSystemTest, destroyedObserverIsNotCalled)
+TEST(EventSystemTest, destroyedObserverIsNotCalled)
 {
+	EXPECT_TRUE(resetEventSystem_local());
 	int calls = 0;
 	{
 		ObserverTokens tokens;
@@ -170,7 +273,159 @@ TEST_F(EventSystemTest, destroyedObserverIsNotCalled)
 	EXPECT_EQ(calls, 0);
 }
 
-// ---------- LifetimeToken ----------
+// the lifetime is checked when the callback's turn comes, not when the copy is taken:
+// a token removed by an earlier callback is skipped within the same publish
+TEST(EventSystemTest, tokenRemovedDuringPublishIsSkippedInSamePublish)
+{
+	EXPECT_TRUE(resetEventSystem_local());
+	ObserverTokens tokens;
+	ObserverTokenId secondId = 0;
+	int firstCalls = 0;
+	int secondCalls = 0;
+	tokens.addToken<PingEvent>([&](const PingEvent&)
+	{
+		++firstCalls;
+		EXPECT_TRUE(tokens.removeToken(secondId));
+	});
+	secondId = tokens.addToken<PingEvent>([&secondCalls](const PingEvent&) { ++secondCalls; });
+
+	getEventSystem().publishEvent(EventDataHandler(PingEvent{}));
+
+	EXPECT_EQ(firstCalls, 1);
+	EXPECT_EQ(secondCalls, 0);
+}
+
+// an exception in one callback is swallowed (asserts in Debug) and does not stop the others
+TEST(EventSystemTest, throwingCallbackDoesNotStopOtherSubscribers)
+{
+	EXPECT_TRUE(resetEventSystem_local());
+	ObserverTokens tokens;
+	int calls = 0;
+	tokens.addToken<PingEvent>([](const PingEvent&) { throw std::runtime_error("boom"); });
+	tokens.addToken<PingEvent>([&calls](const PingEvent&) { ++calls; });
+
+	EXPECT_MGE_ASSERT(getEventSystem().publishEvent(EventDataHandler(PingEvent{})));
+	EXPECT_EQ(calls, 1);
+}
+
+// ---------- thread affinity ----------
+
+// publishEvent is main-thread only: on a worker thread it asserts and does nothing
+TEST(EventSystemTest, publishFromWorkerThreadIsIgnored)
+{
+	EXPECT_TRUE(resetEventSystem_local());
+	ObserverTokens tokens;
+	int calls = 0;
+	tokens.addToken<NumberEvent>([&calls](const NumberEvent&) { ++calls; });
+
+	std::thread worker([&]
+	{
+		EXPECT_MGE_ASSERT(getEventSystem().publishEvent(EventDataHandler(NumberEvent{ 1 })));
+	});
+	worker.join();
+
+	EXPECT_EQ(calls, 0);
+}
+
+// getCopyOfEventSystemCallbacks is main-thread only: on a worker thread it asserts and returns {}
+TEST(EventSystemTest, getCallbacksFromWorkerThreadReturnsEmpty)
+{
+	EXPECT_TRUE(resetEventSystem_local());
+	ObserverTokens tokens;
+	tokens.addToken<NumberEvent>([](const NumberEvent&) {});
+
+	std::vector<std::shared_ptr<Subscription>> fromWorker;
+	std::thread worker([&]
+	{
+		EXPECT_MGE_ASSERT(fromWorker = getEventSystem().getCopyOfEventSystemCallbacks(EventDataHandler(NumberEvent{})));
+	});
+	worker.join();
+
+	EXPECT_TRUE(fromWorker.empty());
+	//the same call on the main thread still sees the subscription
+	EXPECT_FALSE(getEventSystem().getCopyOfEventSystemCallbacks(EventDataHandler(NumberEvent{})).empty());
+}
+
+TEST(EventSystemTest, deadSubscriptionsAreCollectedAfterPublish)
+{
+	EXPECT_TRUE(resetEventSystem_local());
+	constexpr size_t SUBSCRIPTION_ADDED = MgeEventSystemConstants::ES_GC_LIMIT * 3;
+	for (size_t i = 0; ++i <= SUBSCRIPTION_ADDED;)
+	{
+		ObserverTokens tokens;
+		tokens.addToken<GcEvent>([](const GcEvent&) {});
+	} // 'SUBSCRIPTION_ADDED' tokens destroyed -> subscription expired, and GC remove some of them
+
+	const bool afterGcClear = waitFor([]
+		{
+			return getEventSystem().getCopyOfEventSystemCallbacks(
+				EventDataHandler(GcEvent{})).size() <= MgeEventSystemConstants::ES_GC_LIMIT;
+		});
+	EXPECT_TRUE(afterGcClear);
+
+	getEventSystem().publishEvent(EventDataHandler(GcEvent{})); //wakes the GC thread
+
+	const bool collected = waitFor([]
+	{
+		return getEventSystem().getCopyOfEventSystemCallbacks(EventDataHandler(GcEvent{})).empty();
+	});
+	EXPECT_TRUE(collected);
+}
+
+// ---------- ObserverTokens ----------
+
+TEST(EventSystemTest, tokenIdsAreUniqueAndIncrementing)
+{
+	EXPECT_TRUE(resetEventSystem_local());
+	ObserverTokens tokens;
+	const auto first = tokens.addToken<NumberEvent>([](const NumberEvent&) {});
+	const auto second = tokens.addToken<TextEvent>([](const TextEvent&) {});
+
+	EXPECT_EQ(first, 1u);
+	EXPECT_EQ(second, 2u);
+	EXPECT_EQ(tokens.getTokenCount(), 2u);
+	EXPECT_FALSE(tokens.removeToken(9999u)); //unknown id
+}
+
+// ---------- global instance ----------
+
+TEST(EventSystemInstance, getEventSystemReturnsSameSingleton)
+{
+	EXPECT_TRUE(resetEventSystem_local());
+	EXPECT_TRUE(getEventSystemInstance() != nullptr);
+	EXPECT_EQ(&getEventSystem(), &getEventSystem());
+	EXPECT_EQ(&getEventSystem(), getEventSystemInstance().get());
+}
+
+TEST(EventSystemInstance, runningInstanceCannotBeTerminated)
+{
+	EXPECT_TRUE(resetEventSystem_local());
+	EXPECT_FALSE(getEventSystem().canBeTerminated());
+}
+
+TEST(EventSystemTest, testingOnlyResetCreatesFreshInstance)
+{
+	ObserverTokens tokens;
+	int calls = 0;
+	tokens.addToken<NumberEvent>([&calls](const NumberEvent& e) { calls += e.m_value; });
+
+	const auto* before = &getEventSystem();
+	EXPECT_TRUE(resetEventSystem_local());
+	ASSERT_NE(&getEventSystem(), before); //really a new instance
+	EXPECT_TRUE(getEventSystem().isEmpty());
+	EXPECT_EQ(getEventSystem().getEventCount(), 0u);
+	EXPECT_FALSE(getEventSystem().canBeTerminated());
+
+	//subscriptions of the old instance died with it
+	getEventSystem().publishEvent(EventDataHandler(NumberEvent{ 5 }));
+	EXPECT_EQ(calls, 0);
+
+	//the fresh instance accepts and delivers new subscriptions
+	ObserverTokens freshTokens;
+	freshTokens.addToken<NumberEvent>([&calls](const NumberEvent& e) { calls += e.m_value; });
+	getEventSystem().publishEvent(EventDataHandler(NumberEvent{ 5 }));
+	EXPECT_EQ(calls, 5);
+}
 
 TEST(LifetimeToken, followsObserverLifetime)
 {

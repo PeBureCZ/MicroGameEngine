@@ -31,6 +31,9 @@
     <ClInclude Include="..\include\ML_wrapper\MgeGraphicComponent.h">
       <Filter>include</Filter>
     </ClInclude>
+    <ClInclude Include="..\include\ML_wrapper\MgeTextureHandler.h">
+      <Filter>include</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="include">
@@ -60,6 +63,9 @@
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="..\src\ML_wrapper\MgeGraphicComponent.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\ML_wrapper\MgeTextureHandler.cpp">
       <Filter>src</Filter>
     </ClCompile>
   </ItemGroup>

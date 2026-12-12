@@ -74,5 +74,8 @@
     <ClCompile Include="..\src\MGE_core\MgeDefaultComponent.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="..\src\MGE_core\EventSystem.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

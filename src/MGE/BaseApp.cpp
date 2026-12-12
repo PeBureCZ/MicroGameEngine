@@ -18,8 +18,7 @@ BaseApp::BaseApp(bool fullscreen, const std::wstring& appName)
 {
     timeBeginPeriod(1);   // 1 ms timer precision for accurate frame sleeps
     mgeCore::setThisThreadAsMain();
-    [[maybe_unused]] bool initialized = ML_wrapper::initializeMlWrapper(fullscreen, appName);
-    _ASSERT(initialized);
+    ML_wrapper::initializeMlWrapper(fullscreen, appName);
     sharedMlWrapper = ML_wrapper::getGlobalMlWrapper();
     gameIsRunning = true;
     getGui(); //initialize gui
@@ -79,7 +78,7 @@ void BaseApp::processResizeEvent()
     if (actualScreen)
     {
         auto mlWrapper = ML_wrapper::getGlobalMlWrapper();
-        actualScreen->setSize(mlWrapper->getRenderWindowSize());
+        actualScreen->setSize(mlWrapper->getRenderWindowSize().value_or(ISize(1280, 720)));
         actualScreen->layout();
     }
 }
@@ -251,7 +250,7 @@ void BaseApp::setActualScreen(std::shared_ptr<MgeScreen> newScreen)
         if (!actualScreen->isInitialized())
             addScreenToGui(newScreen);
         auto oldSize = actualScreen->getSize();
-        auto newSize = ML_wrapper::getGlobalMlWrapper()->getRenderWindowSize();
+        auto newSize = ML_wrapper::getGlobalMlWrapper()->getRenderWindowSize().value_or(ISize(1280, 720));
         if (oldSize != newSize)
         {
             actualScreen->setSize(newSize);

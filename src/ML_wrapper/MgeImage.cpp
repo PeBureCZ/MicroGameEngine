@@ -1,8 +1,10 @@
 #include "MgeImage.h"
 
+#include <filesystem>
+
 #include "MlWrapper.h"
 #include "GlobalFunctions.h"
-#include <filesystem>
+#include "MgeTextureHandler.h"
 
 namespace
 {
@@ -93,13 +95,14 @@ void MgeImage::copySpriteFrom(const MgeImage& other)
 		return;
 	}
 
-	auto mlWrapper = ML_wrapper::getGlobalMlWrapper();
-	mlWrapper->appendTexture(*this); //texture reference count only: the copied sf::Sprite already points to the same texture
+	//texture reference count only: the copied sf::Sprite already points to the same texture
+	MgeTextureHandler::appendTexture(*this); 
 
 	//copy of the whole layer object = texture, layer, z-position, position, scale, origin, rotation, color (incl. hidden alpha)
 	auto newSprite = std::make_shared<MgeLayerObject>(*otherSprite);
 
 	m_sprite = newSprite;
+	auto mlWrapper = ML_wrapper::getGlobalMlWrapper();
 	mlWrapper->addMgeLayerObject(newSprite);
 }
 
@@ -169,7 +172,7 @@ void MgeImage::createNewSprite(size_t usedLayer, int64_t zPosition, const FSize&
 
 	_ASSERT(!m_usedTexture.getPath().empty());
 
-	const sf::Texture& usedSfTexture = ML_wrapper::getGlobalMlWrapper()->appendTexture(*this);
+	const sf::Texture& usedSfTexture = MgeTextureHandler::appendTexture(*this);
 	auto newSprite = std::make_shared<MgeLayerObject>(MgeLayerObject{ zPosition, usedLayer, sf::Sprite{usedSfTexture} });
 	m_sprite = newSprite;
 	_ASSERT(newSprite);
@@ -191,7 +194,9 @@ void MgeImage::destroySprite() noexcept
 		if (auto sprite = m_sprite.lock())
 		{
 			_ASSERT(!m_usedTexture.getPath().empty());
-			ML_wrapper::getGlobalMlWrapper()->removeMgeLayerObject(sprite);
+			auto ml_wrapper = ML_wrapper::getGlobalMlWrapper();
+			ml_wrapper->removeMgeLayerObject(sprite);
+			MgeTextureHandler::removeTexture(m_usedTexture);
 			m_sprite.reset();
 			_ASSERT(sprite.use_count() == 1); //correct = last instance is local
 		}

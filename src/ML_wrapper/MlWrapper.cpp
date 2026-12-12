@@ -11,8 +11,6 @@
 #include "MgeImage.h"
 #include "GlobalEvents.h"
 
-std::shared_ptr<sf::RenderWindow> mainWindow;
-
 /**resize border + maximize box on / off (SFML has no style change without recreating the window)*/
 static void setWindowResizable(HWND windowHandle, bool isResizable)
 {
@@ -62,7 +60,7 @@ namespace ML_wrapper
     MlWrapper::MlWrapper(bool fullscreen, const std::wstring& appName)
 		: m_isFullscreen(fullscreen), m_windowTitle(appName)
     {
-        if (!mainWindow)
+        if (!m_mainWindow)
         {
             sf::Vector2u windowSize{ 1280, 720 };
             m_windowedSize = ISize(static_cast<int>(windowSize.x), static_cast<int>(windowSize.y));
@@ -70,23 +68,23 @@ namespace ML_wrapper
             {
                 // Fullscreen mode with current desktop resolution
                 auto dm = sf::VideoMode::getDesktopMode();
-                mainWindow = std::make_shared<sf::RenderWindow>(dm, m_windowTitle, sf::Style::Default, sf::State::Fullscreen);
+                m_mainWindow = std::make_shared<sf::RenderWindow>(dm, m_windowTitle, sf::Style::Default, sf::State::Fullscreen);
             }
             else
-                mainWindow = std::make_shared<sf::RenderWindow>(sf::VideoMode(windowSize), m_windowTitle, sf::Style::Default, sf::State::Windowed);
+                m_mainWindow = std::make_shared<sf::RenderWindow>(sf::VideoMode(windowSize), m_windowTitle, sf::Style::Default, sf::State::Windowed);
 
-            mgeCore::setWindowIconFromResource(mainWindow->getNativeHandle()); //icon of the exe (app.rc), if it has one
+            mgeCore::setWindowIconFromResource(m_mainWindow->getNativeHandle()); //icon of the exe (app.rc), if it has one
 
-            const sf::Vector2i position = mainWindow->getPosition();
+            const sf::Vector2i position = m_mainWindow->getPosition();
             m_windowedPosition = IPoint(position.x, position.y);
-            auto size = mainWindow->getSize();
+            auto size = m_mainWindow->getSize();
 
             // World view (zoomable)
             worldView.setSize(sf::Vector2f((float)size.x, (float)size.y));
             worldView.setCenter(worldView.getSize() / 2.f);
 
             // GUI view (pixel perfect, no zoom)
-            guiView = mainWindow->getDefaultView();
+            guiView = m_mainWindow->getDefaultView();
         }
         else
         {
@@ -125,23 +123,27 @@ namespace ML_wrapper
         ML_wrapper::getGlobalMlWrapper()->sortLayerByGroupAndZ_delayed(newObject->m_layer);
     }
 
-    mgeType::Size<int> MlWrapper::getRenderWindowSize() const noexcept
+    std::optional<ISize> MlWrapper::getRenderWindowSize() const noexcept
     {
-		auto renderWindowSize = mainWindow->getSize();
-        return mgeType::Size<int>((int)renderWindowSize.x, (int)renderWindowSize.y);
+        if (m_mainWindow)
+        {
+            auto renderWindowSize = m_mainWindow->getSize();
+            return ISize((int)renderWindowSize.x, (int)renderWindowSize.y);
+        }
+		return std::nullopt;
     }
 
     std::shared_ptr<sf::RenderWindow> MlWrapper::getRenderWindow() noexcept
     {
-        return mainWindow;
+        return m_mainWindow;
     }
 
 	void MlWrapper::setWindowTitle(const std::wstring& newTitle)
 	{
 		m_windowTitle = newTitle;
-		_ASSERT(mainWindow);
-		if (mainWindow)
-			mainWindow->setTitle(m_windowTitle);
+		_ASSERT(m_mainWindow);
+		if (m_mainWindow)
+            m_mainWindow->setTitle(m_windowTitle);
 	}
 
 	const std::wstring& MlWrapper::getWindowTitle() const noexcept
@@ -163,9 +165,9 @@ namespace ML_wrapper
 	void MlWrapper::unlockWindowSize()
 	{
 		m_lockedClientSize_opt.reset();
-		_ASSERT(mainWindow);
-		if (mainWindow && !m_isFullscreen)
-			setWindowResizable(mainWindow->getNativeHandle(), true);
+		_ASSERT(m_mainWindow);
+		if (m_mainWindow && !m_isFullscreen)
+			setWindowResizable(m_mainWindow->getNativeHandle(), true);
 	}
 
 	bool MlWrapper::isWindowSizeLocked() const noexcept
@@ -175,80 +177,80 @@ namespace ML_wrapper
 
 	void MlWrapper::applyWindowLock()
 	{
-		_ASSERT(mainWindow && m_lockedClientSize_opt);
-		if (!mainWindow || !m_lockedClientSize_opt)
+		_ASSERT(m_mainWindow && m_lockedClientSize_opt);
+		if (!m_mainWindow || !m_lockedClientSize_opt)
 			return;
 
-		const HWND windowHandle = mainWindow->getNativeHandle();
+		const HWND windowHandle = m_mainWindow->getNativeHandle();
 		if (IsZoomed(windowHandle) || IsIconic(windowHandle))
 			ShowWindow(windowHandle, SW_RESTORE); //a maximized window would keep its maximized size
 		setWindowResizable(windowHandle, false);
 
 		//Resized event -> views + ResizeWindowEvent in pollMlEvents()
 		const ISize clientSize = *m_lockedClientSize_opt;
-		mainWindow->setSize(sf::Vector2u(static_cast<unsigned int>(clientSize.width), static_cast<unsigned int>(clientSize.height)));
-		centerWindowOnDesktop(*mainWindow);
+        m_mainWindow->setSize(sf::Vector2u(static_cast<unsigned int>(clientSize.width), static_cast<unsigned int>(clientSize.height)));
+		centerWindowOnDesktop(*m_mainWindow);
 	}
 
 	void MlWrapper::maximizeWindow()
 	{
-		_ASSERT(mainWindow);
-		if (!mainWindow || m_isFullscreen || isWindowSizeLocked())
+		_ASSERT(m_mainWindow);
+		if (!m_mainWindow || m_isFullscreen || isWindowSizeLocked())
 			return;
-		ShowWindow(mainWindow->getNativeHandle(), SW_MAXIMIZE);
+		ShowWindow(m_mainWindow->getNativeHandle(), SW_MAXIMIZE);
 	}
 
 	void MlWrapper::minimizeWindow()
 	{
-		_ASSERT(mainWindow);
-		if (mainWindow)
-			ShowWindow(mainWindow->getNativeHandle(), SW_MINIMIZE);
+		_ASSERT(m_mainWindow);
+		if (m_mainWindow)
+			ShowWindow(m_mainWindow->getNativeHandle(), SW_MINIMIZE);
 	}
 
 	void MlWrapper::restoreWindow()
 	{
-		_ASSERT(mainWindow);
-		if (mainWindow)
-			ShowWindow(mainWindow->getNativeHandle(), SW_RESTORE);
+		_ASSERT(m_mainWindow);
+		if (m_mainWindow)
+			ShowWindow(m_mainWindow->getNativeHandle(), SW_RESTORE);
 	}
 
 	bool MlWrapper::isWindowMaximized() const noexcept
 	{
-		return mainWindow && IsZoomed(mainWindow->getNativeHandle());
+		return m_mainWindow && IsZoomed(m_mainWindow->getNativeHandle());
 	}
 
 	bool MlWrapper::isWindowMinimized() const noexcept
 	{
-		return mainWindow && IsIconic(mainWindow->getNativeHandle());
+		return m_mainWindow && IsIconic(m_mainWindow->getNativeHandle());
 	}
 
 	void MlWrapper::setFullscreen(bool isFullscreen)
 	{
-		_ASSERT(mainWindow);
-		if (!mainWindow || isFullscreen == m_isFullscreen)
+		_ASSERT(m_mainWindow);
+		if (!m_mainWindow || isFullscreen == m_isFullscreen)
 			return;
 
 		//create() makes a new OS window: style changes, icon, key repeat, vsync / framerate limit are reset
 		if (isFullscreen)
 		{
-			const HWND windowHandle = mainWindow->getNativeHandle();
+			const HWND windowHandle = m_mainWindow->getNativeHandle();
 			if (IsZoomed(windowHandle) || IsIconic(windowHandle))
 				ShowWindow(windowHandle, SW_RESTORE); //remember the normal size, not the maximized one
-			const sf::Vector2u size = mainWindow->getSize();
-			const sf::Vector2i position = mainWindow->getPosition();
+			const sf::Vector2u size = m_mainWindow->getSize();
+			const sf::Vector2i position = m_mainWindow->getPosition();
 			m_windowedSize = ISize(static_cast<int>(size.x), static_cast<int>(size.y));
 			m_windowedPosition = IPoint(position.x, position.y);
 
-			mainWindow->create(sf::VideoMode::getDesktopMode(), m_windowTitle, sf::Style::Default, sf::State::Fullscreen);
+            m_mainWindow->create(sf::VideoMode::getDesktopMode(), m_windowTitle, sf::Style::Default, sf::State::Fullscreen);
 		}
 		else
 		{
 			const sf::Vector2u size(static_cast<unsigned int>(m_windowedSize.width), static_cast<unsigned int>(m_windowedSize.height));
-			mainWindow->create(sf::VideoMode(size), m_windowTitle, sf::Style::Default, sf::State::Windowed);
-			mainWindow->setPosition(sf::Vector2i(m_windowedPosition.x, m_windowedPosition.y));
+            m_mainWindow->create(sf::VideoMode(size), m_windowTitle, sf::Style::Default, sf::State::Windowed);
+            m_mainWindow->setPosition(sf::Vector2i(m_windowedPosition.x, m_windowedPosition.y));
 		}
 		m_isFullscreen = isFullscreen;
-		mgeCore::setWindowIconFromResource(mainWindow->getNativeHandle()); //new OS window has no icon
+		mgeCore::setWindowIconFromResource(m_mainWindow->getNativeHandle()); //new OS window has no icon
 
 		if (!m_isFullscreen && m_lockedClientSize_opt)
 			applyWindowLock();
@@ -265,11 +267,11 @@ namespace ML_wrapper
 
 	void MlWrapper::updateViewsToWindowSize()
 	{
-		_ASSERT(mainWindow);
-		if (!mainWindow)
+		_ASSERT(m_mainWindow);
+		if (!m_mainWindow)
 			return;
 
-		const auto size = mainWindow->getSize();
+		const auto size = m_mainWindow->getSize();
 		sf::Vector2f newSize(static_cast<float>(size.x), static_cast<float>(size.y));
 
 		// --- GUI VIEW ---
@@ -317,10 +319,14 @@ namespace ML_wrapper
 
     void MlWrapper::pollMlEvents()
     {
+        _ASSERT(m_mainWindow);
+        if (!m_mainWindow)
+            return;
+
         //cursor position
-        sf::Vector2i mousePixel = sf::Mouse::getPosition(*mainWindow);
-        sf::Vector2f mouseWorld = mainWindow->mapPixelToCoords(mousePixel, worldView);
-        sf::Vector2f mouseGui = mainWindow->mapPixelToCoords(mousePixel, guiView);
+        sf::Vector2i mousePixel = sf::Mouse::getPosition(*m_mainWindow);
+        sf::Vector2f mouseWorld = m_mainWindow->mapPixelToCoords(mousePixel, worldView);
+        sf::Vector2f mouseGui = m_mainWindow->mapPixelToCoords(mousePixel, guiView);
         cursorWorldPosition = FPoint
         (
             static_cast<float>(std::lround(mouseWorld.x)),
@@ -334,7 +340,7 @@ namespace ML_wrapper
 
         auto toWorldPoint = [&](const sf::Vector2i& pixel)
             {
-                sf::Vector2f world = mainWindow->mapPixelToCoords(pixel, mainWindow->getView());
+                sf::Vector2f world = m_mainWindow->mapPixelToCoords(pixel, m_mainWindow->getView());
                 return IPoint
                 (
                     static_cast<int>(std::lround(world.x)),
@@ -342,7 +348,7 @@ namespace ML_wrapper
                 );
             };
 
-        while (const auto event = mainWindow->pollEvent())
+        while (const auto event = m_mainWindow->pollEvent())
         {
             if (event->is<sf::Event::Closed>())
             {
@@ -390,41 +396,43 @@ namespace ML_wrapper
                 sendEvent(TextKeyEnteredEvent{ std::move(utf8String) });
             }
         }
-
-        _ASSERT(mainWindow);
-        if (!mainWindow)
-            return;
     }
 
     void MlWrapper::setDrawToGuiView() const
     {
-        _ASSERT(mainWindow);
-        if (mainWindow)
-            mainWindow->setView(guiView);
+        _ASSERT(m_mainWindow);
+        if (m_mainWindow)
+            m_mainWindow->setView(guiView);
     }
 
     void MlWrapper::setDrawToWorldView() const
     {
-        _ASSERT(mainWindow);
-        if (mainWindow)
-            mainWindow->setView(worldView);
+        _ASSERT(m_mainWindow);
+        if (m_mainWindow)
+            m_mainWindow->setView(worldView);
     }
 
     void MlWrapper::clear()
     {
-		_ASSERT(mainWindow);
-        if (mainWindow)
-            mainWindow->clear();
+		_ASSERT(m_mainWindow);
+        if (m_mainWindow)
+            m_mainWindow->clear();
     }
 
     void MlWrapper::displayActualFrame()
     {
         //window->setFramerateLimit(60); //set specific FPS, disabled for now - due to cause lags
-        mainWindow->display();
+        _ASSERT(m_mainWindow);
+        if (m_mainWindow)
+            m_mainWindow->display();
     }
 
     void MlWrapper::drawContent()
     {
+        _ASSERT(m_mainWindow);
+        if (!m_mainWindow)
+			return;
+
         setDrawToWorldView();
         for (auto& layer : layers)
         {
@@ -436,7 +444,7 @@ namespace ML_wrapper
             if (layer.m_layerNumber == GraphicItemLayer::GUI_LAYER)
                 setDrawToGuiView();
 
-            const auto currentView = mainWindow->getView();
+            const auto& currentView = m_mainWindow->getView();
             auto x = currentView.getCenter().x;
             auto y = currentView.getCenter().y;
 
@@ -448,17 +456,17 @@ namespace ML_wrapper
                     if (std::holds_alternative<MlVerticesObject>(objectInLayer->data))
                     {
                         auto& vertices = std::get<MlVerticesObject>(objectInLayer->data);
-                        mainWindow->draw(vertices.m_batch, vertices.m_state);
+                        m_mainWindow->draw(vertices.m_batch, vertices.m_state);
                     }
                     else if (std::holds_alternative<sf::Sprite>(objectInLayer->data))
                     {
                         auto& sprite = std::get<sf::Sprite>(objectInLayer->data);
-                        mainWindow->draw(sprite);
+                        m_mainWindow->draw(sprite);
                     }
                     else if (std::holds_alternative<sf::Text>(objectInLayer->data))
                     {
                         auto& text = std::get<sf::Text>(objectInLayer->data);
-                        mainWindow->draw(text);
+                        m_mainWindow->draw(text);
                     }
                     else
                         _ASSERT(false); //unknown type
@@ -488,9 +496,9 @@ namespace ML_wrapper
         layers.clear();
     }
 
-    void MlWrapper::resetMainWindow()
+    void MlWrapper::removeMainWindow()
     {
-		mainWindow.reset();
+        m_mainWindow.reset();
     }
 
     void MlWrapper::removeMgeLayerObject(const std::shared_ptr<MgeLayerObject> removedObject)
@@ -528,21 +536,6 @@ namespace ML_wrapper
         removeMgeLayerObject(mgeObject);
         mgeObject->m_layer = newLayer;
         addMgeLayerObject(mgeObject);
-    }
-
-    void MlWrapper::removeTexture(TextureId textureId)
-    {
-        // decrease reference count
-        auto texIt = textures.find(textureId);
-        if (texIt != textures.end())
-        {
-            texIt->second.first--;
-
-            if (texIt->second.first == 0) // nobody uses this texture anymore → remove it
-                textures.erase(texIt);
-        }
-        else
-            _ASSERT(false); // texture id does not exist
     }
 
     void MlWrapper::createLayerIfNeeded(size_t layer)
@@ -586,51 +579,6 @@ namespace ML_wrapper
         }
     }
 
-    const sf::Texture& MlWrapper::appendTexture(const MgeImage& image)
-    {
-        auto textureId = image.getTextureID();
-
-        auto texture_it = std::find_if(textures.begin(), textures.end(), [textureId] (const auto& entry)
-            { return textureId == entry.first;  });
-
-        if (texture_it != textures.end())
-        {
-            texture_it->second.first++; //increase counter
-            return texture_it->second.second;
-        }
-        else
-        {
-            sf::Texture texture;
-            if (!texture.loadFromFile(textureId.getFilesystemPath()))
-                _ASSERT(false); //file not found
-            else
-            {
-                textures.insert({ textureId, std::make_pair(1, std::move(texture)) });
-                return textures[textureId].second;
-            }
-        }
-
-        static sf::Texture empty;
-        return empty;
-    }
-
-    [[nodiscard]] mgeType::Size<int> MlWrapper::getTextureSize(TextureId id)
-    {
-        for (const auto& texture : textures)
-        {
-            if (texture.first.getPath() == id.getPath())
-            {
-                sf::Vector2u texSize = texture.second.second.getSize();
-                static mgeType::Size<int> size;
-                size.width = static_cast<int>(texSize.x);
-                size.height = static_cast<int>(texSize.y);
-                return size;
-            }
-        }
-        _ASSERT(false); //texture not found - maybe not loaded yet
-        return mgeType::Size<int>();
-    }
-
     void MlWrapper::sortLayerByGroupAndZ_delayed(size_t layer)
     {
         std::lock_guard<std::mutex> lock(delayedSortMutex);
@@ -643,19 +591,15 @@ namespace ML_wrapper
 
     static std::shared_ptr<ML_wrapper::MlWrapper> g_mlWrapper;
 
-    bool initializeMlWrapper(bool fullscreen, const std::wstring& appName)
+    void initializeMlWrapper(bool fullscreen, const std::wstring& appName)
     {
-        _ASSERT(!g_mlWrapper);
-        if (!g_mlWrapper)
-        {
-            g_mlWrapper = std::make_shared<ML_wrapper::MlWrapper>(fullscreen, appName);
-            return true;
-        }
-        return false;
+        MAIN_THREAD_GUARD;
+        g_mlWrapper = std::make_shared<ML_wrapper::MlWrapper>(fullscreen, appName);
     }
 
     std::shared_ptr<ML_wrapper::MlWrapper> getGlobalMlWrapper()
     {
+        MAIN_THREAD_GUARD;
         if (!g_mlWrapper)
             g_mlWrapper = std::make_shared<ML_wrapper::MlWrapper>();
         return g_mlWrapper;

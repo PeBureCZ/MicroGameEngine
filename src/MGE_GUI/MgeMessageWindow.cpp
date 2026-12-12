@@ -225,7 +225,7 @@ void MgeMessageWindow::onInitialize()
 			return;
 
 		const auto size = getSize();
-		const auto renderWinSize = ML_wrapper::getGlobalMlWrapper()->getRenderWindowSize();
+		const auto renderWinSize = ML_wrapper::getGlobalMlWrapper()->getRenderWindowSize().value_or(ISize(1280, 720));
 		setAbsolutePosition(IPoint(renderWinSize.width / 2 - size.width / 2, renderWinSize.height / 2 - size.height / 2).asFloat());
 
 		createBackgroundWithHeader();

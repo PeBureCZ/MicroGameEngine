@@ -14,6 +14,11 @@
 
 using ObserverTokenId = uint64_t;
 
+namespace MgeEventSystemConstants
+{
+    constexpr size_t ES_GC_LIMIT = 1024; // Prevent unlimited subscription creation without a GC tick.
+}
+
 class EventDataHandler
 {
 public:
@@ -82,32 +87,32 @@ public:
     Callback m_EventSystemCallback;
 };
 
-class UdmEventSystem
+class MgeEventSystem
 {
 public:
-    UdmEventSystem()
+    MgeEventSystem()
     {
-        workerThread = std::thread([this] {eventSystemGarbageCollector(); });
+        m_workerThread = std::thread([this] {eventSystemGarbageCollector(); });
     }
 
     [[nodiscard]] EventDataHandler pullEvent()
     {
-        std::lock_guard<std::mutex> lock(eventSystemMutex);
-        if (eventQueue.empty())
+        std::lock_guard<std::mutex> lock(m_eventSystemMutex);
+        if (m_eventQueue.empty())
             return {};
-        EventDataHandler event = std::move(eventQueue.front());
-        eventQueue.pop_front();
-        emptyEventQueue.store(eventQueue.empty());
+        EventDataHandler event = std::move(m_eventQueue.front());
+        m_eventQueue.pop_front();
+        m_emptyEventQueue.store(m_eventQueue.empty());
         return event;
     }
     
     template<typename T>
     void pushEvent(T&& event)
     {
-        std::lock_guard lock(eventSystemMutex);
-        eventQueue.emplace_back(std::forward<T>(event));
-        emptyEventQueue.store(false);
-		cv.notify_one();
+        std::lock_guard lock(m_eventSystemMutex);
+        m_eventQueue.emplace_back(std::forward<T>(event));
+        m_emptyEventQueue.store(false);
+		m_cv.notify_one();
     }
 
     [[nodiscard]] bool isEmpty()
@@ -115,26 +120,28 @@ public:
 		// Performance critical function - should be called frequently in the main app loop
         // use atomic variable to avoid locking mutex every time in release configuration
 #ifdef _DEBUG
-        std::lock_guard<std::mutex> lock(eventSystemMutex);
-		_ASSERT(emptyEventQueue.load() == eventQueue.empty());
+        std::lock_guard<std::mutex> lock(m_eventSystemMutex);
+		_ASSERT(m_emptyEventQueue.load() == m_eventQueue.empty());
 #endif
-		return emptyEventQueue.load();
+		return m_emptyEventQueue.load();
     }
 
     [[nodiscard]] size_t getEventCount() noexcept
     {
-        std::lock_guard lock(eventSystemMutex);
-        return eventQueue.size();
+        std::lock_guard lock(m_eventSystemMutex);
+        return m_eventQueue.size();
     }
 
     template<typename Event>
     void addEventSystemCallback(const LifetimeToken& token, Callback cb)
     {
         //WARNING: could be run in child thread!!
-        std::lock_guard lock(subscriptionMutex);
+        std::lock_guard lock(m_subscriptionMutex);
 
 		uint64_t eventType = Event::mgeEventType;
-        subscriptions[eventType].push_back(std::make_shared<Subscription>(token, std::move(cb)));
+        m_subscriptions[eventType].push_back(std::make_shared<Subscription>(token, std::move(cb)));
+
+        doGcCheckIfCleenIsNeeded(); // prevent subscription from being added without publishing an event
     }
 
     std::vector<std::shared_ptr<Subscription>> getCopyOfEventSystemCallbacks(const EventDataHandler& e)
@@ -143,9 +150,9 @@ public:
         if (!mgeCore::isMainThread()) // Cannot copy EventSystemCallbacks from a worker thread because the GUI element could be destroyed during the EventSystemCallback.
             return {};
 
-        std::lock_guard lock(subscriptionMutex);
-        auto it = subscriptions.find(e.getType());
-        if (it != subscriptions.end())
+        std::lock_guard lock(m_subscriptionMutex);
+        auto it = m_subscriptions.find(e.getType());
+        if (it != m_subscriptions.end())
             return { it->second };
         return {};
     }
@@ -180,8 +187,8 @@ public:
             }
             else
             {
-                cv.notify_one();
-                needClean.store(true); //for auto GC in non-blocking thread
+                m_cv.notify_one();
+                m_needClean.store(true); //for auto GC in non-blocking thread
             }
         }
     }
@@ -189,8 +196,8 @@ public:
     void removeInvalidCallbacks()
     {
         _ASSERT(!mgeCore::isMainThread());
-        std::lock_guard lock(subscriptionMutex);
-        for (auto it = subscriptions.begin(); it != subscriptions.end(); )
+        std::lock_guard lock(m_subscriptionMutex);
+        for (auto it = m_subscriptions.begin(); it != m_subscriptions.end(); )
         {
             auto& EventSystemCallbacks = it->second;
 
@@ -201,74 +208,85 @@ public:
                 }), EventSystemCallbacks.end());
 
             if (EventSystemCallbacks.empty())
-                it = subscriptions.erase(it);
+                it = m_subscriptions.erase(it);
             else
                 ++it;
         }
     }
 
+    void doGcCheckIfCleenIsNeeded();
+
     [[nodiscard]] bool canBeTerminated() const
     {
-        return canBeterminated.load();
+        return m_canBeterminated.load();
 	}
 
-    UdmEventSystem(UdmEventSystem&) = delete;
-    UdmEventSystem(UdmEventSystem&&) = delete;
-    UdmEventSystem operator=(UdmEventSystem&) = delete;
-    UdmEventSystem operator=(UdmEventSystem&&) = delete;
+    MgeEventSystem(MgeEventSystem&) = delete;
+    MgeEventSystem(MgeEventSystem&&) = delete;
+    MgeEventSystem operator=(MgeEventSystem&) = delete;
+    MgeEventSystem operator=(MgeEventSystem&&) = delete;
 
-    ~UdmEventSystem()
+    ~MgeEventSystem()
     {
-        running.store(false);
-        cv.notify_one();
-        if (workerThread.joinable())
-            workerThread.join();
+        m_running.store(false);
+        m_cv.notify_one();
+        if (m_workerThread.joinable())
+            m_workerThread.join();
     }
 
 private:
-	std::atomic<bool> emptyEventQueue{ true };
-    std::thread workerThread;
-    std::mutex eventSystemMutex;
-    std::deque<EventDataHandler> eventQueue;
-    std::mutex subscriptionMutex;
-    std::unordered_map<uint64_t, std::vector<std::shared_ptr<Subscription>>> subscriptions;
-    std::atomic<bool> running{ true };
-    std::atomic<bool> canBeterminated{ false };
-    std::atomic<bool> needClean = false; //ensure auto cleaning (GC)
+	std::atomic<bool> m_emptyEventQueue{ true };
+    std::thread m_workerThread;
+    std::mutex m_eventSystemMutex;
+    std::deque<EventDataHandler> m_eventQueue;
+    std::mutex m_subscriptionMutex;
+    std::unordered_map<uint64_t, std::vector<std::shared_ptr<Subscription>>> m_subscriptions;
+    std::atomic<bool> m_running{ true };
+    std::atomic<bool> m_canBeterminated{ false };
+    std::atomic<size_t> m_gcCheckCounter = 0;
+    std::atomic<bool> m_needClean = false; //ensure auto cleaning (GC)
 
-    std::condition_variable cv;
-    std::mutex waitMutex;
+    std::condition_variable m_cv;
+    std::mutex m_waitMutex;
     
     void eventSystemGarbageCollector()
     {
         _ASSERT(!mgeCore::isMainThread());
 
-        std::unique_lock lock(waitMutex);
+        std::unique_lock lock(m_waitMutex);
 
-        while (running.load())
+        while (m_running.load())
         {
-            cv.wait(lock, [this]
-                { return !running || needClean; });
+            m_cv.wait(lock, [this]
+                { return !m_running || m_needClean; });
 
-            if (!running)
+            if (!m_running)
                 break;
 
             lock.unlock();
 
-            if (needClean.exchange(false)) //garbage collector
+            if (m_needClean.exchange(false)) //garbage collector
                 removeInvalidCallbacks();
 
             lock.lock();
         }
-        canBeterminated.store(true);
+        m_canBeterminated.store(true);
     }
 };
 
-inline UdmEventSystem& getEventSystem()
+#ifdef MGE_TESTING
+// For unit tests only, to reset the event system instance.
+namespace FOR_TESTING_ONLY
 {
-    static UdmEventSystem es;
-    return es;
+    void resetEventSystemInstance();
 }
+#endif
+
+// Allows accessing the event system from anywhere in the code.
+// Only one instance is created by default.
+// The instance can be recreated (e.g. for unit tests).
+std::unique_ptr<MgeEventSystem>& getEventSystemInstance();
+MgeEventSystem& getEventSystem();
 
 class ObserverTokens
 {

@@ -4,7 +4,7 @@
 #include "GlobalEvents.h"
 
 MgeScreen::MgeScreen()
-	: MgeWidget(FPoint(), ML_wrapper::getGlobalMlWrapper()->getRenderWindowSize())
+	: MgeWidget(FPoint(), ML_wrapper::getGlobalMlWrapper()->getRenderWindowSize().value_or(ISize(1280, 720)))
 {
 	mlWrapper = ML_wrapper::getGlobalMlWrapper();
 }

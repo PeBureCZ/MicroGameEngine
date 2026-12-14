@@ -9,6 +9,7 @@ public:
 	MgeObject() = default;
 
 	virtual MgeObjectId getId() const noexcept;
+	virtual ~MgeObject() = default;
 
 private:
 

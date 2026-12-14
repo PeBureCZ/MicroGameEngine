@@ -162,7 +162,6 @@ MgeDefaultComponent& MgeActor::editMgeDefaultComponent() noexcept
 	if (defaultActorData)
 		return *defaultActorData.get();
 	_ASSERT(false);
-	createMgeDefaultComponent();
 	return ERROR_STATE_COMPONENT;
 }
 

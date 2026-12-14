@@ -15,10 +15,6 @@ public:
 	MgeDefaultComponent() : MgeTransform(MgePredefinedComponents::MGE_DEFAULT)
 	{}
 
-	MgeDefaultComponent(const FPoint& pos, const std::shared_ptr<MgeActor>& parent = std::shared_ptr<MgeActor>())
-		: MgeTransform(MgePredefinedComponents::MGE_DEFAULT)
-	{}
-
 	void addChild(const std::shared_ptr<MgeActor>& child, std::optional<size_t> toIndex = std::nullopt) noexcept;
 	void setParent(std::shared_ptr<MgeActor> newParent = std::shared_ptr<MgeActor>()) noexcept;
 

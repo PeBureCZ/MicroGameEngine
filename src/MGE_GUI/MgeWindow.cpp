@@ -11,8 +11,8 @@ MgeWindow::MgeWindow(const FPoint& newPosition, const ISize& size, GraphicItemLa
 {
 	if (size.height < MIN_WINDOW_HEIGHT_PXLS || size.width < MIN_WINDOW_WIDTH_PXLS)
 	{
-		ISize newSize((size.height < MIN_WINDOW_HEIGHT_PXLS) ? MIN_WINDOW_HEIGHT_PXLS : size.height,
-			(size.width < MIN_WINDOW_WIDTH_PXLS) ? MIN_WINDOW_WIDTH_PXLS : size.width);
+		ISize newSize((size.width < MIN_WINDOW_WIDTH_PXLS) ? MIN_WINDOW_WIDTH_PXLS : size.width,
+			(size.height < MIN_WINDOW_HEIGHT_PXLS) ? MIN_WINDOW_HEIGHT_PXLS : size.height);
 		setSize(newSize);
 	}
 

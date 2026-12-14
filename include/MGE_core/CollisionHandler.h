@@ -25,17 +25,8 @@ public:
 		if (!element)
 			return;
 
-		auto& usedPosition = element->getOrigin();
-		auto cellId = CollisionSystem::getCellIdForPosition(usedPosition);
-
-#ifdef _DEBUG
-		auto it = cellsOfCollisions.find(cellId);
-		if (it != cellsOfCollisions.end())
-		{
-			_ASSERT(std::find(it->second.begin(), it->second.end(), element) == it->second.end()); //try to add element that is already in the cell, wrong management
-		}
-#endif
-		cellsOfCollisions[cellId].push_back(element); //overwrite if exists
+		for (const auto& cell : element->getOccupiedCells())
+			cellsOfCollisions[cell].push_back(element); //overwrite if exists
 	}
 
 	void addElement(std::shared_ptr<CollisionComponent<T>> element, const CellId newId)

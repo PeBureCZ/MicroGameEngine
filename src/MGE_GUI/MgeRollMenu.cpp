@@ -148,6 +148,19 @@ bool MgeRollMenu::isCursorOverMenu() const noexcept
 	return false;
 }
 
+MgeRollMenu::~MgeRollMenu()
+{
+	for (mge::Actor& child : editChildren())
+	{
+		if (mge::Button button = std::dynamic_pointer_cast<MgeButton>(child))
+		{ //remove all callbacks to avoid calling functions from this class
+			button->setOnLMBClick(nullptr);
+			button->setOnRMBClick(nullptr);
+			button->setOnCursorOver(nullptr, nullptr);
+		}
+	}
+}
+
 void MgeRollMenu::openOrCloseMenu(bool open) noexcept
 {
 	m_isRolled = open;

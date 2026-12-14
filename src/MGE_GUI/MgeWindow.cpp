@@ -119,6 +119,19 @@ void MgeWindow::onInitialize()
 	}
 }
 
+MgeWindow::~MgeWindow()
+{
+	for (mge::Actor& child : editChildren())
+	{
+		if (mge::Button button = std::dynamic_pointer_cast<MgeButton>(child))
+		{ //remove all callbacks to avoid calling functions from this class
+			button->setOnLMBClick(nullptr);
+			button->setOnRMBClick(nullptr);
+			button->setOnCursorOver(nullptr, nullptr);
+		}
+	}
+}
+
 namespace mge
 {
 	Window mge::createEmptyWindow(const FPoint& newPosition, const ISize& size, GraphicItemLayer layer, MgeColor color)

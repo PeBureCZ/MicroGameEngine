@@ -13,8 +13,6 @@ namespace
 	/**exposes the protected parts of MgeBasicActor for testing*/
 	class TestBasicActor : public MgeBasicActor
 	{
-	public:
-		using MgeBasicActor::getComponentCount;
 	};
 
 	mge::Actor makeActor(FPoint position)
@@ -67,65 +65,6 @@ TEST(MgeTransform, defaultTypeAndValues)
 	EXPECT_EQ(transform.getPosition(), FPoint(1.f, 2.f));
 	EXPECT_EQ(transform.getSize(), FSize(3.f, 4.f));
 	EXPECT_EQ(transform.getRotation(), 5.f);
-}
-
-// ---------- MgeBasicActor component lookup ----------
-
-TEST(MgeBasicActor, findsComponentByTypeInSmallList)
-{
-	TestBasicActor actor;
-	auto speed = std::make_shared<MgeBasicComponent>(60001, "speed");
-	auto health = std::make_shared<MgeBasicComponent>(60002, "health");
-	actor.addComponent(speed);
-	actor.addComponent(health);
-
-	EXPECT_EQ(actor.getComponentCount(), 2u);
-	EXPECT_EQ(actor.editComponent(60002), health);
-	EXPECT_EQ(actor.editComponent(60001), speed);
-	EXPECT_EQ(actor.editComponent(60003), nullptr);
-}
-
-TEST(MgeBasicActor, keepsComponentsSortedInLargeList)
-{
-	//16+ components switch the lookup to binary search over a sorted list
-	TestBasicActor actor;
-	for (uint64_t type = 60040; type > 60000; type -= 2) //added in descending order
-		actor.addComponent(std::make_shared<MgeBasicComponent>(type));
-
-	ASSERT_EQ(actor.getComponentCount(), 20u);
-	const auto& components = actor.getComponents();
-	for (size_t i = 1; i < components.size(); ++i)
-		EXPECT_LT(components[i - 1]->getType(), components[i]->getType());
-
-	for (uint64_t type = 60002; type <= 60040; type += 2)
-	{
-		auto found = actor.editComponent(type);
-		ASSERT_NE(found, nullptr);
-		EXPECT_EQ(found->getType(), type);
-	}
-}
-
-// with 16+ components editComponent() uses binary search: a missing type (between or above stored types)
-// asserts (wrong usage) and returns nullptr, never the neighbouring component
-TEST(MgeBasicActor, largeListReturnsNullForMissingType)
-{
-	TestBasicActor actor;
-	for (uint64_t type = 60002; type <= 60040; type += 2) //only even types
-		actor.addComponent(std::make_shared<MgeBasicComponent>(type));
-
-	ASSERT_EQ(actor.getComponentCount(), 20u);
-	EXPECT_MGE_ASSERT(EXPECT_EQ(actor.editComponent(60011), nullptr)); //between stored types
-	EXPECT_MGE_ASSERT(EXPECT_EQ(actor.editComponent(60099), nullptr)); //above all stored types
-}
-
-// ---------- MgeActor transform ----------
-
-TEST(MgeActor, hasDefaultComponent)
-{
-	auto actor = makeActor(FPoint());
-	EXPECT_EQ(actor->getComponents().size(), 1u);
-	EXPECT_EQ(actor->getMgeDefaultComponent().getType(), MgePredefinedComponents::MGE_DEFAULT);
-	EXPECT_NE(actor->editComponent(MgePredefinedComponents::MGE_DEFAULT), nullptr);
 }
 
 TEST(MgeActor, positionWithoutParent)

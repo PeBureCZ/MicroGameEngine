@@ -185,10 +185,7 @@ void MgeButton::addTextToButton(const std::string& butText, unsigned int charact
 {
 	if (!m_buttonText)
 	{
-		size_t layer = GraphicItemLayer::GUI_LAYER;
-		if (auto graphic = getGraphicComponent())
-			layer = graphic->getLayerFromVariant(GraphicType::BASIC_GRAPHIC_INDEX).value_or(GraphicItemLayer::GUI_LAYER);
-
+		size_t layer = getLayer();
 		m_buttonText = std::make_unique<MgeText>(butText, characterSize_pxls, FPoint(), false, layer);
 		m_buttonText->setAlign(align);
 		m_buttonText->setIsVisible(getIsVisible());
@@ -307,17 +304,7 @@ void MgeButton::applyLook() noexcept
 			if (!texture.getPath().empty())
 				setImageTexture(texture);
 			else
-			{
-#ifdef _DEBUG //if the button uses images, texture should be valid
-				auto graphic = getGraphicComponent();
-				auto graphicVariant = graphic->getVariant(GraphicType::BASIC_GRAPHIC_INDEX);
-				if (graphicVariant && std::holds_alternative<MgeImage>(*graphicVariant))
-				{
-					_ASSERT(false); //unhandled texture state
-				}
-#endif
 				setImageTexture(m_defaultTexture);
-			}
 		};
 
 	try
@@ -354,11 +341,15 @@ void MgeButton::setImageTexture(const TextureId& textureId)
 	if (textureId == TextureId() || textureId.getPath().empty())
 		return;
 
-	if (auto graphic = getGraphicComponent())
+	auto& graphic = getGraphicComponent();
+	if (std::holds_alternative<MgeImage>(graphic))
 	{
-		auto graphicVariant = graphic->getVariant(GraphicType::BASIC_GRAPHIC_INDEX);
-		if (graphicVariant && std::holds_alternative<MgeImage>(*graphicVariant))
-			std::get<MgeImage>(*graphicVariant).setTexture(textureId);
+		auto& img = std::get<MgeImage>(graphic);
+		img.setTexture(textureId);
+	}
+	else
+	{
+		_ASSERT(false); // no image
 	}
 }
 

@@ -40,7 +40,7 @@ public:
 	MgeImage& operator= (const MgeImage& other);
 	MgeImage& operator= (MgeImage&& other) noexcept;
 
-	[[nodiscard]] mgeType::Size<int> getSize() const noexcept;
+	[[nodiscard]] ISize getSize() const noexcept;
 
 	void setImgAbsolutePosition(FPoint newPosition);
 	void setColor(const MgeColor& newColor) noexcept;
@@ -54,7 +54,7 @@ public:
 	[[nodiscard]] size_t getLayer() const noexcept;
 	void setLayer(size_t newLayer);
 
-	void rescale(float scaleX, float scaleY) const;
+	void rescale(float scaleX, float scaleY);
 	[[nodiscard]] FSize getScale() const;
 	[[nodiscard]] bool isValid() const noexcept;
 
@@ -74,12 +74,12 @@ public:
 	void setDrawGroup(int64_t newDrawGroup) noexcept;
 	[[nodiscard]] int64_t getDrawGroup() const noexcept;
 
-	~MgeImage();
-
 	[[nodiscard]] SPRITE_ID getSpriteID() const noexcept;
 	[[nodiscard]] TextureId getTextureID() const noexcept;
 	void setTexture(const TextureId& newTextureId);
 	[[nodiscard]] const std::shared_ptr<MgeLayerObject> getSprite() const noexcept;
+
+	~MgeImage();
 
 private:
 
@@ -89,13 +89,12 @@ private:
 	void copySpriteFrom(const MgeImage& other);
 	void takeSpriteFrom(MgeImage& other) noexcept;
 
-	mgeType::Size<int> size;
-	SPRITE_ID imageId = (SPRITE_ID)0;
+	SPRITE_ID m_imageId = (SPRITE_ID)0;
 
 	//todo: it will be reworked to allow the use of multiple textures stored in the cache
 	TextureId m_usedTexture;
 
-	FPoint absolutePosition;
+	FPoint m_position; //absolute
 	std::weak_ptr<MgeLayerObject>  m_sprite;
 	std::uint8_t m_alpha = 255;
 	bool m_isVisible = true;

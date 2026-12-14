@@ -9,79 +9,6 @@ namespace
 	size_t g_maxChildCount = 1000;
 }
 
-const std::vector<MGE_COMPONENT>& MgeBasicActor::getComponents() const noexcept
-{
-	return m_components;
-}
-
-std::vector<MGE_COMPONENT>& MgeBasicActor::editComponents() noexcept
-{
-	return m_components;
-}
-
-MGE_COMPONENT MgeBasicActor::editComponent(uint64_t type) noexcept
-{
-	const auto& components = editComponents();
-
-	if (getComponentCount() < USE_BINARY_SEARCH_WITH_SIZE)
-	{
-		for (auto& component : components)
-		{
-			if (component->getType() == type)
-				return component;
-		}
-	}
-	else
-	{
-		auto it = std::lower_bound(components.begin(), components.end(), type, [](const MGE_COMPONENT component, uint64_t type_id)
-			{ return component->getType() < type_id; });
-
-		if (it == components.end() || (*it)->getType() != type)
-		{
-			_ASSERT(false);
-			return nullptr;
-		}
-		return *it;
-	}
-	return nullptr;
-}
-
-void MgeBasicActor::addComponent(MGE_COMPONENT newComponent)
-{
-	_ASSERT(newComponent);
-	if (!newComponent)
-		return;
-
-	if (getComponentCount() + 1 == USE_BINARY_SEARCH_WITH_SIZE)
-	{ //sort the vector before adding the new component
-		m_components.push_back(newComponent);
-		std::sort(m_components.begin(), m_components.end(), [](const MGE_COMPONENT component1, const MGE_COMPONENT component2)
-			{ return component1->getType() < component2->getType(); });
-	}
-	else if (getComponentCount() + 1 < USE_BINARY_SEARCH_WITH_SIZE)
-		m_components.push_back(newComponent);
-	else
-	{
-		auto it = std::lower_bound(m_components.begin(), m_components.end(), newComponent->getType(), [](const MGE_COMPONENT component, uint64_t type_id)
-			{ return component->getType() < type_id;  });
-		m_components.insert(it, newComponent);
-	}
-
-#ifdef _DEBUG
-	int64_t counter = -1;
-	if (getComponentCount() >= USE_BINARY_SEARCH_WITH_SIZE)
-	{
-		for (auto& component : editComponents())
-		{
-			_ASSERT((int64_t)component->getType() > counter);
-			counter = component->getType();
-		}
-	}
-#endif
-}
-
-//##############		MgeActor			##############
-
 MgeActor::MgeActor(const FPoint& pos) : MgeBasicActor()
 {
 	createMgeDefaultComponent();
@@ -277,7 +204,6 @@ void MgeActor::removeEventBinding(ObserverTokenId id)
 void MgeActor::createMgeDefaultComponent()
 {
 	defaultActorData = std::make_shared<MgeDefaultComponent>();
-	addComponent(defaultActorData);
 }
 
 namespace mge

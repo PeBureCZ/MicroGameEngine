@@ -26,7 +26,7 @@ public:
     void addObjects(std::vector <MgeVertices<float>> content);
     void addObjects(sf::VertexArray content);
     void addObjects(const MgeVertices<float> content);
-    [[nodiscard]] VerticesId getUniqueId() const noexcept;
+    [[nodiscard]] GraphicId getUniqueId() const noexcept;
     void setRotation(float newRotation) noexcept;
     [[nodiscard]] float getRotation() const noexcept;
     [[nodiscard]] bool isValid() const noexcept;

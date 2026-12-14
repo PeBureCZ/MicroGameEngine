@@ -131,9 +131,9 @@ void MgeDrawable::addObjects(sf::VertexArray content)
     }
 }
 
-VerticesId MgeDrawable::getUniqueId() const noexcept
+GraphicId MgeDrawable::getUniqueId() const noexcept
 {
-    return reinterpret_cast<VerticesId>(this);
+    return reinterpret_cast<GraphicId>(this);
 }
 
 void MgeDrawable::setRotation(float newRotation) noexcept

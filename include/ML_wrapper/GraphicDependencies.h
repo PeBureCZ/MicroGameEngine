@@ -3,7 +3,7 @@
 #include <string>
 #include "GlobalFunctions.h"
 
-using VerticesId = uintptr_t;
+using GraphicId = uintptr_t;
 
 enum class GuiAlign : size_t
 {

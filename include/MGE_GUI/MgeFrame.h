@@ -9,7 +9,6 @@
 #include "MgeText.h"
 #include "MgeDrawable.h"
 #include "GraphicDependencies.h"
-#include "MgeGraphicComponent.h"
 
 constexpr MgeColor DEFAULT_TEXT_COLOR = MgeColor(0, 0, 0, 255);
 constexpr MgeColor DISABLED_TEXT_COLOR = MgeColor(50, 50, 50, 200);
@@ -20,11 +19,6 @@ class MgeFrame;
 
 using UNDEFINED_FRAME_OBJECT = bool;
 using FRAME_OBJECT = std::variant<UNDEFINED_FRAME_OBJECT, MgeImage, MgeDrawable>;
-
-enum GraphicType : size_t
-{
-	BASIC_GRAPHIC_INDEX = 0,
-};
 
 enum class BorderSide : uint8_t
 {
@@ -59,9 +53,9 @@ public:
 		const MgeColor& color = DEFAULT_FRAME_COLOR);
 	MgeFrame(const FPoint& newPosition, const TextureId& textureId, GraphicItemLayer layer = GraphicItemLayer::GUI_LAYER);
 
-	void setImage(TextureId textureId);
-	void setImage(MgeImage&& image);
-	void setVertices(MgeDrawable&& newVertices);
+	void setImage(TextureId textureId, bool persistDrawGroup = true);
+	void setImage(MgeImage&& image, bool persistDrawGroup = true);
+	void setVertices(MgeDrawable&& newVertices, bool persistDrawGroup = true);
 
 	virtual void setColor(unsigned char r, unsigned char g, unsigned char b, unsigned char a = 255);
 	virtual void setColor(const MgeColor& newColor) noexcept;
@@ -77,7 +71,7 @@ public:
 	//** set layer to all graphic components of the frame, including border and children
 	void setLayerToAll(GraphicItemLayer newLayer);
 
-	MGE_GRAPHIC getGraphicComponent();
+	std::variant<MgeDrawable, MgeImage>& getGraphicComponent();
 
 	void layout() noexcept override;
 
@@ -90,11 +84,11 @@ private:
 
 	MgeDrawable borderObject;
 
+	std::variant<MgeDrawable, MgeImage> m_graphicComponent;
+
 	BorderSide m_borderFlags = BorderSide::None;
 	unsigned int m_borderWidth_pxls = 0;
 	MgeColor m_borderColor;
-
-	void setGraphicObject(const MGE_GRAPHIC_PTR& object);
 };
 
 

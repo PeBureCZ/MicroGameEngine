@@ -74,7 +74,6 @@ public:
 	MgeMessageWindow(MgeMessageWindow&&) = delete;
 	MgeMessageWindow& operator=(const MgeMessageWindow&) = delete;
 	MgeMessageWindow& operator=(MgeMessageWindow&&) = delete;
-	~MgeMessageWindow() = default;
 
 	/**only the horizontal part is used: MiddleLeft / MiddleCenter / MiddleRight (Top / Bottom variants assert, then work as Middle)*/
 	void setLabelsAlign(GuiAlign newAlign) noexcept;

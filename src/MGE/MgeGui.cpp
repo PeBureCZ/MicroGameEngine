@@ -107,25 +107,31 @@ void MgeGui::tickWidgets(const std::vector<std::shared_ptr<MgeActor>>& widgets)
         const auto& frame = std::dynamic_pointer_cast<MgeFrame>(widget);
         if (frame && checkWidgetBlocking(*frame))
         {
-            if (auto graphic = frame->getGraphicComponent())
-            {
-                size_t frameLayer = frame->getLayer();
-                auto frameZPosition_opt = graphic->getZPosition(GraphicType::BASIC_GRAPHIC_INDEX);
+            auto& graphic = frame->getGraphicComponent();
+            size_t frameLayer = frame->getLayer();
 
-                if (frameZPosition_opt.has_value())
-                {
-                    //same order as drawing: layer, draw group (window), z-position; equal -> later (child) widget wins
-                    const auto candidate = std::make_tuple(frameLayer, frame->getDrawGroup(), frameZPosition_opt.value());
-                    const auto actual = std::make_tuple(m_actualBlockWidget.m_layer, m_actualBlockWidget.m_drawGroup, m_actualBlockWidget.m_zPosition);
-                    if (candidate >= actual)
-                    {
-                        m_actualBlockWidget.m_layer = frameLayer;
-                        m_actualBlockWidget.m_drawGroup = frame->getDrawGroup();
-                        m_actualBlockWidget.m_zPosition = frameZPosition_opt.value();
-                        m_actualBlockWidget.m_widget = frame;
-                    }
-                }
+            int64_t frameZPosition = 0;
+            if (std::holds_alternative<MgeDrawable>(graphic))
+            {
+                const auto& drawable = std::get<MgeDrawable>(graphic);
+                frameZPosition = drawable.getZPosition();
             }
+            if (std::holds_alternative<MgeImage>(graphic))
+            {
+                const auto& img = std::get<MgeImage>(graphic);
+                frameZPosition = img.getZPosition();
+            }
+
+            //same order as drawing: layer, draw group (window), z-position; equal -> later (child) widget wins
+            const auto candidate = std::make_tuple(frameLayer, frame->getDrawGroup(), frameZPosition);
+            const auto actual = std::make_tuple(m_actualBlockWidget.m_layer, m_actualBlockWidget.m_drawGroup, m_actualBlockWidget.m_zPosition);
+            if (candidate >= actual)
+            {
+                m_actualBlockWidget.m_layer = frameLayer;
+                m_actualBlockWidget.m_drawGroup = frame->getDrawGroup();
+                m_actualBlockWidget.m_zPosition = frameZPosition;
+                m_actualBlockWidget.m_widget = frame;
+            };
         }
 
         tickWidgets(widget->getChildren());

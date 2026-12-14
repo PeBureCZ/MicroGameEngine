@@ -8,6 +8,12 @@
 
 namespace
 {
+	GraphicId getNewImgId()
+	{
+		static GraphicId id = 0;
+		return ++id;
+	}
+
 	std::wstring_view generateExtension(MgeImage::ImgType type)
 	{
 		switch (type)
@@ -32,25 +38,25 @@ namespace
 MgeImage::MgeImage(const TextureId& usedTextureId, size_t usedLayer, const FPoint& newPosition)
 	: m_usedTexture(usedTextureId)
 {
-	imageId = reinterpret_cast<VerticesId>(this);
-	absolutePosition = newPosition;
+	m_imageId = getNewImgId();
+	m_position = newPosition;
 	createNewSprite(usedLayer);
 }
 
 MgeImage::MgeImage()
 {
-	imageId = reinterpret_cast<VerticesId>(this);
+	m_imageId = getNewImgId();
 }
 
 MgeImage::MgeImage(const MgeImage& other)
 {
-	imageId = reinterpret_cast<VerticesId>(this);
+	m_imageId = getNewImgId();
 	copySpriteFrom(other);
 }
 
 MgeImage::MgeImage(MgeImage&& other) noexcept
 {
-	imageId = reinterpret_cast<VerticesId>(this); //own address, not other's
+	m_imageId = other.m_imageId; //own address, not other's
 	takeSpriteFrom(other);
 }
 
@@ -82,9 +88,8 @@ void MgeImage::copySpriteFrom(const MgeImage& other)
 	if (!m_sprite.expired())
 		destroySprite();
 
-	size = other.size;
 	m_usedTexture = other.m_usedTexture;
-	absolutePosition = other.absolutePosition;
+	m_position = other.m_position;
 	m_alpha = other.m_alpha;
 	m_isVisible = other.m_isVisible;
 
@@ -110,24 +115,37 @@ void MgeImage::takeSpriteFrom(MgeImage& other) noexcept
 {
 	_ASSERT(m_sprite.expired());
 
-	size = other.size;
 	m_usedTexture = std::move(other.m_usedTexture);
-	absolutePosition = other.absolutePosition;
+	m_position = other.m_position;
 	m_alpha = other.m_alpha;
 	m_isVisible = other.m_isVisible;
 	m_sprite = std::move(other.m_sprite);
 	other.m_sprite.reset(); //other must not remove the sprite in its destructor
 }
 
-mgeType::Size<int> MgeImage::getSize() const noexcept
+ISize MgeImage::getSize() const noexcept
 {
-	_ASSERT(size.width != 0 && size.height != 0);
-	return size;
+	if (const auto& layerObject = m_sprite.lock())
+	{
+		if (std::holds_alternative<sf::Sprite>(layerObject->data))
+		{
+			const auto& sprite = std::get<sf::Sprite>(layerObject->data);
+			const auto& textureRect = sprite.getTextureRect();
+			const auto scale = sprite.getScale();
+			return ISize(static_cast<int>((float)textureRect.size.x * scale.x),
+				static_cast<int>((float)textureRect.size.y * scale.y));
+		}
+		else
+		{
+			_ASSERT(false); //invalid onject
+		}
+	}
+	return { -1, -1 };
 }
 
 SPRITE_ID MgeImage::getSpriteID() const noexcept
 {
-    return imageId;
+    return m_imageId;
 }
 
 TextureId MgeImage::getTextureID() const noexcept
@@ -181,10 +199,9 @@ void MgeImage::createNewSprite(size_t usedLayer, int64_t zPosition, const FSize&
 		auto& sfSprite = std::get<sf::Sprite>(newSprite->data);
 		sfSprite.setScale(sf::Vector2f((float)currentScale.width, (float)currentScale.height));
 		sfSprite.setColor(sf::Color(currentColor.r, currentColor.g, currentColor.b, m_isVisible ? currentColor.a : 0));
-		sfSprite.setPosition(sf::Vector2f(absolutePosition.x, absolutePosition.y));
+		sfSprite.setPosition(sf::Vector2f(m_position.x, m_position.y));
 	}
 	ML_wrapper::getGlobalMlWrapper()->addMgeLayerObject(newSprite);
-	size = mgeType::Size<int>((int)usedSfTexture.getSize().x, (int)usedSfTexture.getSize().y);
 }
 
 void MgeImage::destroySprite() noexcept
@@ -305,7 +322,7 @@ float MgeImage::getRotation() const
 
 FPoint MgeImage::getAbsolutePosition() const noexcept
 {
-	return absolutePosition;
+	return m_position;
 }
 
 size_t MgeImage::getLayer() const noexcept
@@ -324,7 +341,7 @@ void MgeImage::setLayer(size_t newLayer)
 		ML_wrapper::getGlobalMlWrapper()->changeLayerOfMgeObject(sprite, newLayer);
 }
 
-void MgeImage::rescale(float scaleX, float scaleY) const
+void MgeImage::rescale(float scaleX, float scaleY)
 {
 	MAIN_THREAD_GUARD;
 	_ASSERT(!m_sprite.expired());
@@ -368,7 +385,7 @@ void  MgeImage::setImgAbsolutePosition(FPoint newPosition)
 	_ASSERT(!m_sprite.expired());
 	if (auto sprite = m_sprite.lock())
 	{
-		absolutePosition = newPosition;
+		m_position = newPosition;
 		if (std::holds_alternative<sf::Sprite>(sprite->data))
 		{
 			auto& sfSprite = std::get<sf::Sprite>(sprite->data);

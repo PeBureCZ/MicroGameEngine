@@ -58,17 +58,24 @@ TEST(MgeFrame_mock, imageFrameSizeTest)
 		auto doubledSize = ISize(frame->getSize().width * 2, frame->getSize().height * 2);
 		frame->setSize(doubledSize);
 
-		ASSERT_NE(frame->getGraphicComponent(), nullptr);
-		auto newSize = frame->getGraphicComponent()->getGraphicScale(0).value_or(FSize(-1.0f, -1.0f));
+		ISize newSize;
+		auto& graphicComponent = frame->getGraphicComponent();
+		if (std::holds_alternative<MgeImage>(graphicComponent))
+		{
+			const auto& img = std::get<MgeImage>(graphicComponent);
+			newSize = img.getSize();
+		}
 
 		//no layout yet, so the graphic scale should be updated to match the new size
-		EXPECT_EQ(newSize.width, 1.f); //original 100% size, so scale is 1.0
-		EXPECT_EQ(newSize.height, 1.f);  //original 100% size, so scale is 1.0
+		EXPECT_EQ(newSize, origImgSize); 
 
 		frame->layout();
-		newSize = frame->getGraphicComponent()->getGraphicScale(0).value_or(FSize(-1.0f, -1.0f));
-		EXPECT_EQ(newSize.width * origImgSize.width, doubledSize.asFloat().width);
-		EXPECT_EQ(newSize.height * origImgSize.height, doubledSize.asFloat().height);
+		if (std::holds_alternative<MgeImage>(graphicComponent))
+		{
+			const auto& img = std::get<MgeImage>(graphicComponent);
+			newSize = img.getSize();
+		}
+		EXPECT_EQ(newSize, doubledSize);
 	}
 
 }

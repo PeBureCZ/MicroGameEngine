@@ -220,10 +220,7 @@ void MgeTextFrame::onFocusGet() noexcept
 		bindEvent<KeyPressEvent>([this](const KeyPressEvent& keyPressEvent) { processKeyPressEvent(keyPressEvent); });
 		bindEvent<TextKeyEnteredEvent>([this](const TextKeyEnteredEvent& textKeyEnteredEvent) { processTextKeyEnteredEvent(textKeyEnteredEvent); });
 		if (m_defaultFrameColoring)
-		{
-			if (auto graphicComponent = getGraphicComponent())
-				graphicComponent->setColor(m_underEditColor, BASIC_GRAPHIC_INDEX);
-		}
+			setColor(m_underEditColor);
 	}
 	catch(...)
 	{
@@ -238,10 +235,7 @@ void MgeTextFrame::onFocusLost() noexcept
 		m_isUnderEdit = false;
 		removeAllEventBindings();
 		if (m_defaultFrameColoring)
-		{
-			if (auto graphicComponent = getGraphicComponent())
-				graphicComponent->setColor(m_nonEditColor, BASIC_GRAPHIC_INDEX);
-		}
+			setColor(m_nonEditColor);
 	}
 	catch (...)
 	{

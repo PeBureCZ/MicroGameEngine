@@ -13,17 +13,6 @@ class MgeBasicActor : public MgeObject
 {
 public:
 	MgeBasicActor() = default;
-
-	const std::vector<MGE_COMPONENT>& getComponents() const noexcept;
-	MGE_COMPONENT editComponent(uint64_t type) noexcept;
-
-	void addComponent(MGE_COMPONENT newComponent);
-protected:
-	[[nodiscard]] size_t getComponentCount() const noexcept { return m_components.size(); }
-private:
-	std::vector<MGE_COMPONENT> m_components;
-
-	std::vector<MGE_COMPONENT>& editComponents() noexcept;
 };
 
 class MgeActor : public MgeBasicActor, public std::enable_shared_from_this<MgeActor>

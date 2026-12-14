@@ -13,9 +13,7 @@ MgeFrame::MgeFrame(const FPoint& newPosition, const ISize& newSize, GraphicItemL
 	: MgeWidget(newPosition, newSize)
 {
 	const MgeVertices<float> drawable(mgeShape::Rectangle<float>(FPoint(0,0), FSize((float)newSize.width, (float)newSize.height)), color);
-	MgeDrawable newWidgetVertices(drawable, newPosition.asFloat(), 0.f, layer);
-	auto graphic = std::make_shared<MgeGraphicComponent>(std::move(newWidgetVertices));
-	addComponent(std::move(graphic));
+	m_graphicComponent = MgeDrawable(drawable, newPosition.asFloat(), 0.f, layer);
 }
 
 MgeFrame::MgeFrame(const FPoint& newPosition, const TextureId& textureId, GraphicItemLayer layer)
@@ -24,34 +22,37 @@ MgeFrame::MgeFrame(const FPoint& newPosition, const TextureId& textureId, Graphi
 	auto newImage = MgeImage(textureId, layer, newPosition.asFloat());;
 	setSize(newImage.getSize());
 	setActualSizeAsLastLayoutSize();
-	std::shared_ptr<MgeGraphicComponent> graphic = std::make_shared<MgeGraphicComponent>(std::move(newImage));
-	addComponent(std::move(graphic));
+	m_graphicComponent = std::move(newImage);
 }
 
-void MgeFrame::setImage(TextureId textureId)
+void MgeFrame::setImage(TextureId textureId, bool persistDrawGroup)
 {
 	auto image = MgeImage(std::move(textureId), getLayer(), getAbsolutePosition().asFloat());
 	setSize(image.getSize());
-	auto newImageVariant = std::make_shared<MGE_GRAPHIC_VARIANT>(std::move(image));
-	setGraphicObject(newImageVariant);
+	if (persistDrawGroup)
+		image.setDrawGroup(getDrawGroup());
+	m_graphicComponent = std::move(image);
+	setActualSizeAsLastLayoutSize();
 	setBasicCollision();
 }
 
-void MgeFrame::setImage(MgeImage&& image)
+void MgeFrame::setImage(MgeImage&& image, bool persistDrawGroup)
 {
 	_ASSERT(image.getLayer() == GraphicItemLayer::GUI_LAYER
 		|| image.getLayer() == GraphicItemLayer::WINDOW_LAYER); //image should be in GUI or WIN layer to avoid unrelated issues
 
 	setSize(image.getSize());
-	auto newImageVariant = std::make_shared<MGE_GRAPHIC_VARIANT>(std::move(image));
-	setGraphicObject(newImageVariant);
+	if (persistDrawGroup)
+		image.setDrawGroup(getDrawGroup());
+	m_graphicComponent = std::move(image);
 	setBasicCollision();
 }
 
-void MgeFrame::setVertices(MgeDrawable&& newVertices)
+void MgeFrame::setVertices(MgeDrawable&& newVertices, bool persistDrawGroup)
 {
-	auto newGraphicObj = std::make_shared<MGE_GRAPHIC_VARIANT>(std::move(newVertices));
-	setGraphicObject(newGraphicObj);
+	if (persistDrawGroup)
+		newVertices.setDrawGroup(getDrawGroup());
+	m_graphicComponent = std::move(newVertices);
 }
 
 void MgeFrame::setColor(unsigned char r, unsigned char g, unsigned char b, unsigned char a)
@@ -63,8 +64,16 @@ void MgeFrame::setColor(const MgeColor& newColor) noexcept
 {
 	try
 	{
-		if (auto graphicComponent = getGraphicComponent())
-			graphicComponent->setColor(newColor, BASIC_GRAPHIC_INDEX);
+		if (std::holds_alternative<MgeDrawable>(m_graphicComponent))
+		{
+			auto& drawable = std::get<MgeDrawable>(m_graphicComponent);
+			drawable.setColor(newColor);
+		}
+		else if (std::holds_alternative<MgeImage>(m_graphicComponent))
+		{
+			auto& img = std::get<MgeImage>(m_graphicComponent);
+			img.setColor(newColor);
+		}
 		else
 		{
 			_ASSERT(false); //should not happened!
@@ -82,8 +91,20 @@ void MgeFrame::setIsVisible(bool visible) noexcept
 	borderObject.setIsVisible(visible);
 	try
 	{
-		if (auto graphic = getGraphicComponent())
-			graphic->setIsVisible(visible);
+		if (std::holds_alternative<MgeDrawable>(m_graphicComponent))
+		{
+			auto& drawable = std::get<MgeDrawable>(m_graphicComponent);
+			drawable.setIsVisible(visible);
+		}
+		else if (std::holds_alternative<MgeImage>(m_graphicComponent))
+		{
+			auto& img = std::get<MgeImage>(m_graphicComponent);
+			img.setVisible(visible);
+		}
+		else
+		{
+			_ASSERT(false); //should not happened!
+		}
 
 		for (auto& child : editChildren())
 		{
@@ -100,8 +121,21 @@ void MgeFrame::setIsVisible(bool visible) noexcept
 void MgeFrame::setRelativeRotation(float newRotation)
 {
 	auto difRotation = newRotation - getRelativeRotation();
-	if (auto graphic = getGraphicComponent())
-		graphic->setRotation(newRotation, BASIC_GRAPHIC_INDEX);
+
+	if (std::holds_alternative<MgeDrawable>(m_graphicComponent))
+	{
+		auto& drawable = std::get<MgeDrawable>(m_graphicComponent);
+		drawable.setRotation(newRotation);
+	}
+	else if (std::holds_alternative<MgeImage>(m_graphicComponent))
+	{
+		auto& img = std::get<MgeImage>(m_graphicComponent);
+		img.setRotation(newRotation);
+	}
+	else
+	{
+		_ASSERT(false); //should not happened!
+	}
 	
 	for (auto& col : editCollisions())
 		col.setRotation(col.getRotation() + difRotation);
@@ -109,15 +143,40 @@ void MgeFrame::setRelativeRotation(float newRotation)
 
 float MgeFrame::getRelativeRotation()
 {
-	if (auto graphic = getGraphicComponent())
-		return graphic->getRotation(BASIC_GRAPHIC_INDEX).value_or(0.f);
+	if (std::holds_alternative<MgeDrawable>(m_graphicComponent))
+	{
+		auto& drawable = std::get<MgeDrawable>(m_graphicComponent);
+		return drawable.getRotation();
+	}
+	else if (std::holds_alternative<MgeImage>(m_graphicComponent))
+	{
+		auto& img = std::get<MgeImage>(m_graphicComponent);
+		return img.getRotation();
+	}
+	else
+	{
+		_ASSERT(false); //should not happened!
+	}
+
 	return {0.f};
 }
 
 void MgeFrame::setOrigin(IPoint newOrigin)
 {
-	if (auto graphic = getGraphicComponent())
-		graphic->setOrigin(newOrigin.asFloat(), BASIC_GRAPHIC_INDEX);
+	if (std::holds_alternative<MgeDrawable>(m_graphicComponent))
+	{
+		auto& drawable = std::get<MgeDrawable>(m_graphicComponent);
+		_ASSERT(false); //not yet
+	}
+	else if (std::holds_alternative<MgeImage>(m_graphicComponent))
+	{
+		auto& img = std::get<MgeImage>(m_graphicComponent);
+		img.setOrigin(newOrigin.asFloat());
+	}
+	else
+	{
+		_ASSERT(false); //should not happened!
+	}
 }
 
 void MgeFrame::setBorder(BorderSide sides, unsigned int width_pxls, const MgeColor& color)
@@ -160,11 +219,7 @@ void MgeFrame::setBorder(BorderSide sides, unsigned int width_pxls, const MgeCol
 		vecVertices.emplace_back(shape, m_borderColor);
 	}
 
-	size_t layer = GraphicItemLayer::GUI_LAYER;
-	if (auto graphic = getGraphicComponent())
-		layer = graphic->getLayerFromVariant(BASIC_GRAPHIC_INDEX).value_or(GraphicItemLayer::GUI_LAYER);
-
-	MgeDrawable borders(layer);
+	MgeDrawable borders(MgeFrame::getLayer());
 	borders.addObjects(std::move(vecVertices));
 	borders.setPosition(getAbsolutePosition());
 	borders.setIsVisible(getIsVisible()); //a border added to a hidden frame must stay hidden
@@ -175,20 +230,38 @@ void MgeFrame::setBorder(BorderSide sides, unsigned int width_pxls, const MgeCol
 
 size_t MgeFrame::getLayer()
 {
-	auto graphicComponent = getGraphicComponent();
-	size_t layer = GraphicItemLayer::GUI_LAYER;
-	if (graphicComponent)
-		layer = graphicComponent->getLayerFromVariant(0).value_or(GraphicItemLayer::GUI_LAYER);
-	return layer;
+	if (std::holds_alternative<MgeDrawable>(m_graphicComponent))
+	{
+		auto& drawable = std::get<MgeDrawable>(m_graphicComponent);
+		return drawable.getLayer();
+	}
+	else if (std::holds_alternative<MgeImage>(m_graphicComponent))
+	{
+		auto& img = std::get<MgeImage>(m_graphicComponent);
+		return img.getLayer();
+	}
+	else
+	{
+		_ASSERT(false); //should not happened!
+	}
+	return GraphicItemLayer::GUI_LAYER;
 }
 
 void MgeFrame::setLayerToAll(GraphicItemLayer newLayer)
 {
-	auto graphicComponent = getGraphicComponent();
-	if (graphicComponent)
+	if (std::holds_alternative<MgeDrawable>(m_graphicComponent))
 	{
-		for (size_t i = 0; i < graphicComponent->getComponentSize(); ++i)
-			graphicComponent->setLayerToVariant(i, newLayer);
+		auto& drawable = std::get<MgeDrawable>(m_graphicComponent);
+		drawable.setLayer(newLayer);
+	}
+	else if (std::holds_alternative<MgeImage>(m_graphicComponent))
+	{
+		auto& img = std::get<MgeImage>(m_graphicComponent);
+		img.setLayer(newLayer);
+	}
+	else
+	{
+		_ASSERT(false); //should not happened!
 	}
 
 	if (borderObject.isValid())
@@ -236,13 +309,26 @@ void MgeFrame::layout() noexcept
 		setBorder(m_borderFlags, m_borderWidth_pxls, m_borderColor); //re-draw border with aktual size
 
 		//FRAME GRAPHIC OBJECT
-		if (auto graphic = getGraphicComponent())
+		if (sizeChanged)
 		{
-			if (sizeChanged)
-				graphic->rescaleGraphic(scaleX, scaleY, BASIC_GRAPHIC_INDEX);
-
-			auto difPos = graphic->getPosition(BASIC_GRAPHIC_INDEX).value_or(FPoint()) + differencePos.asFloat();
-			graphic->setPosition(difPos, BASIC_GRAPHIC_INDEX);
+			if (std::holds_alternative<MgeDrawable>(m_graphicComponent))
+			{
+				auto& drawable = std::get<MgeDrawable>(m_graphicComponent);
+				drawable.rescale(scaleX, scaleY);
+				auto difPos = drawable.getPosition() + differencePos.asFloat();
+				drawable.setPosition(difPos);
+			}
+			else if (std::holds_alternative<MgeImage>(m_graphicComponent))
+			{
+				auto& img = std::get<MgeImage>(m_graphicComponent);
+				img.rescale(scaleX, scaleY);
+				auto difPos = img.getAbsolutePosition() + differencePos.asFloat();
+				img.setImgAbsolutePosition(difPos);
+			}
+			else
+			{
+				_ASSERT(false); //should not happened!
+			}
 		}
 
 		MgeWidget::layout();
@@ -259,11 +345,9 @@ void MgeFrame::layout() noexcept
 	}
 }
 
-MGE_GRAPHIC MgeFrame::getGraphicComponent()
+std::variant<MgeDrawable, MgeImage>& MgeFrame::getGraphicComponent()
 {
-	if (auto graphicComponent = std::dynamic_pointer_cast<MgeGraphicComponent>(editComponent(MgePredefinedComponents::GRAPHIC)))
-		return graphicComponent;
-	return nullptr;
+	return m_graphicComponent;
 }
 
 IPoint MgeFrame::getAlignedPosition(GuiAlign align, mgeType::Size<int> objectSize)
@@ -302,23 +386,20 @@ IPoint MgeFrame::getAlignedPosition(GuiAlign align, mgeType::Size<int> objectSiz
 	return framePos;
 }
 
-void MgeFrame::setGraphicObject(const MGE_GRAPHIC_PTR& object)
-{
-	if (auto graphicComponent = getGraphicComponent())
-	{
-		graphicComponent->setVariant(object, BASIC_GRAPHIC_INDEX);
-		graphicComponent->setDrawGroup(getDrawGroup()); //new graphic object has the default draw group
-	}
-	else
-		{ _ASSERT(false); }
-}
-
 void MgeFrame::applyDrawGroupToGraphics() noexcept
 {
 	try
 	{
-		if (auto graphicComponent = getGraphicComponent())
-			graphicComponent->setDrawGroup(getDrawGroup());
+		if (std::holds_alternative<MgeDrawable>(m_graphicComponent))
+		{
+			auto& drawable = std::get<MgeDrawable>(m_graphicComponent);
+			drawable.setDrawGroup(getDrawGroup());
+		}
+		else if (std::holds_alternative<MgeImage>(m_graphicComponent))
+		{
+			auto& img = std::get<MgeImage>(m_graphicComponent);
+			img.setDrawGroup(getDrawGroup());
+		}
 
 		if (borderObject.isValid())
 			borderObject.setDrawGroup(getDrawGroup());

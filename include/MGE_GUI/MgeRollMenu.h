@@ -28,6 +28,8 @@ public:
 	void setAutoClose(bool newAutoClose) noexcept;
 	void setIsVisible(bool visible) noexcept override;
 
+	~MgeRollMenu();
+
 protected:
 	virtual void onCursorLeaveCall() noexcept override;
 	virtual void onCursorEnterCall() noexcept override;
@@ -46,5 +48,6 @@ private:
 	void onRollMenuLMBClick();
 	void onMenuItemCursorLeave() noexcept;
 	[[nodiscard]] bool isCursorOverMenu() const noexcept;
+
 };
 

@@ -50,6 +50,7 @@ public:
 	[[nodiscard]] bool isInFront() const noexcept;
 	//each window has its own draw group, it is not inherited from the parent
 	[[nodiscard]] bool ownsDrawGroup() const noexcept override;
+	~MgeWindow();
 protected:
 	void onInitialize() override;
 

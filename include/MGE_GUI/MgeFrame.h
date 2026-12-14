@@ -20,11 +20,6 @@ class MgeFrame;
 using UNDEFINED_FRAME_OBJECT = bool;
 using FRAME_OBJECT = std::variant<UNDEFINED_FRAME_OBJECT, MgeImage, MgeDrawable>;
 
-enum GraphicType : size_t
-{
-	BASIC_GRAPHIC_INDEX = 0,
-};
-
 enum class BorderSide : uint8_t
 {
 	None = 0,

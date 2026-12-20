@@ -77,7 +77,6 @@
   <ItemGroup>
     <ClCompile Include="..\uTest_common\MgeTestEnvironment.cpp" />
     <ClCompile Include="MlCurve_test.cpp" />
-    <ClCompile Include="ShapeInterpreter_test.cpp" />
     <ClCompile Include="GraphicDependencies_test.cpp" />
   </ItemGroup>
   <ItemGroup>

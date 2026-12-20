@@ -27,7 +27,7 @@ namespace
 		std::string m_text;
 	};
 
-	//dedicated type for tests that inspect the subscription map (no other test uses it)
+	//dedicated m_type for tests that inspect the subscription map (no other test uses it)
 	struct PingEvent
 	{
 		MGE_EVENT_TYPE = MgeEventType::lastMgeReserved + 1003;

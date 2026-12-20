@@ -17,7 +17,7 @@ namespace mgeShape
 	{
 	public:
 		Shape(mgeType::Point<T> newPosition = mgeType::Point<T>(), float newRotation = 0.0f)
-			: absolutePosition(newPosition), rotation(newRotation)
+			: absolutePosition(newPosition), m_rotation(newRotation)
 		{}
 		mgeType::Point<T> getPosition() const { return absolutePosition; }
 		void setShapeAbsolutePosition(mgeType::Point<T> newPosition) noexcept
@@ -27,24 +27,42 @@ namespace mgeShape
 
 		float getRotation() const noexcept
 		{
-			return rotation;
+			return m_rotation;
 		}
 
 		void setRotation(float newRotation)
 		{
-			rotation = newRotation;
+			m_rotation = newRotation;
 		}
 
 		SHAPE_TYPE getType() const noexcept
 		{
-			return type;
+			return m_type;
 		}
 
 		virtual ~Shape() = default;
 	protected:
 		mgeType::Point<T> absolutePosition; // default position at origin
-		float rotation = 0.0f; // in degrees
-		SHAPE_TYPE type = SHAPE_TYPE::UNDEFINED;
+		float m_rotation = 0.0f; // in degrees
+		SHAPE_TYPE m_type = SHAPE_TYPE::UNDEFINED;
+	};
+
+	template<typename T>
+	class Polygon : public Shape<T>
+	{
+	public:
+		Polygon()
+			: Shape<T>(mgeType::Point<T>(), 0.0)
+		{};
+
+		Polygon(const mgeType::Point<T>& a, const mgeType::Point<T>& b, const mgeType::Point<T>& c, double rotation = 0.0)
+			: m_a(a), m_b(b), m_c(c), Shape<T>(a, rotation)
+		{}
+
+	private:
+		mgeType::Point<T>& m_a;
+		mgeType::Point<T>& m_b;
+		mgeType::Point<T>& m_c;
 	};
 
 	template<typename T>
@@ -58,13 +76,13 @@ namespace mgeShape
 			: Shape<T>(mgeType::Point<T>(), 0.0)
 		{
 			m_size = mgeType::Size<T>();
-			Shape<T>::type = SHAPE_TYPE::box;
+			Shape<T>::m_type = SHAPE_TYPE::box;
 		};
 		Rectangle(mgeType::Point<T> newPosition, mgeType::Size<T> newSize, float newRotation = 0.0f)
 			: Shape<T>(newPosition, newRotation)
 		{
 			m_size = newSize;
-			Shape<T>::type = SHAPE_TYPE::box;
+			Shape<T>::m_type = SHAPE_TYPE::box;
 		};
 
 		mgeType::Size<T> getSize() const { return m_size; }
@@ -73,8 +91,7 @@ namespace mgeShape
 			m_size = newSize;
 		}
 
-
-		//return the center of the rectangle, taking into account its rotation (absolute position)
+		//return the center of the rectangle, taking into account its m_rotation (absolute position)
 		mgeType::Point<T> getCenter() const
 		{
 			auto rotation = Shape<T>::getRotation();
@@ -86,7 +103,7 @@ namespace mgeShape
 				const float rad = rotation * DEG_TO_RAD;
 				const float cosA = std::cos(rad);
 				const float sinA = std::sin(rad);
-				// Calculate the center of the rectangle before rotation
+				// Calculate the center of the rectangle before m_rotation
 				mgeType::Point<T> centerBeforeRotation(Shape<T>::getPosition().x + m_size.width / 2, Shape<T>::getPosition().y + m_size.height / 2);
 				// Rotate the center point around the rectangle's position
 				T rotatedX = (centerBeforeRotation.x - Shape<T>::getPosition().x) * cosA - (centerBeforeRotation.y - Shape<T>::getPosition().y) * sinA + Shape<T>::getPosition().x;
@@ -106,7 +123,7 @@ namespace mgeShape
 		Circle(mgeType::Point<T> newPosition, T newRadius)
 			: Shape<T>(newPosition, 0.f), radius(newRadius)
 		{
-			Shape<T>::type = SHAPE_TYPE::circle;
+			Shape<T>::m_type = SHAPE_TYPE::circle;
 		};
 
 		T getRadius() const noexcept
@@ -117,111 +134,11 @@ namespace mgeShape
 template<typename T>
 using SHAPE_VARIANT = std::variant<mgeShape::Rectangle<T>,mgeShape::Circle<T>>;
 
-template<typename T>
-class MgeVertices
-{
-public:
+using FPolygon = mgeShape::Polygon<float>;
+using DPolygon = mgeShape::Polygon<double>;
+using IPolygon = mgeShape::Polygon<int>;
 
-	MgeVertices()
-		: m_shape(mgeShape::Rectangle<T>())
-	{}
+using FRectangle = mgeShape::Rectangle<float>;
+using DRectangle = mgeShape::Rectangle<double>;
+using IRectangle = mgeShape::Rectangle<int>;
 
-	MgeVertices(SHAPE_VARIANT<T> shape, MgeColor usedColor = MgeColor())
-		: m_shape(shape), color(usedColor) // default white color
-	{
-
-	}
-
-	const SHAPE_VARIANT<T>& getShape() const
-	{
-		return m_shape;
-	}
-
-	MgeColor getColor() const
-	{
-		return color;
-	}
-
-	void setColor(MgeColor& newColor)
-	{
-		color = newColor;
-	}
-	void setColor(unsigned char r, unsigned char g, unsigned char b, unsigned char a)
-	{
-		color = MgeColor(r,g,b,a);
-	}
-
-	mgeType::Point<T> getPosition()
-	{
-		if (std::holds_alternative<mgeShape::Rectangle<T>>(m_shape))
-		{
-			auto& obj = std::get<mgeShape::Rectangle<T>>(m_shape);
-			return obj.getPosition();
-		}
-
-		else if (std::holds_alternative<mgeShape::Circle<T>>(m_shape))
-		{
-			auto& obj = std::get<mgeShape::Circle<T>>(m_shape);
-			return obj.getPosition();
-		}
-		return mgeType::Point<T>();
-	}
-
-	void setAbsoluteDrawablePosition(mgeType::Point<T> newPosition)
-	{
-		if (std::holds_alternative<mgeShape::Rectangle<T>>(m_shape))
-		{
-			auto& obj = std::get<mgeShape::Rectangle<T>>(m_shape);
-			obj.setShapeAbsolutePosition(std::move(newPosition));
-		}
-		else if (std::holds_alternative<mgeShape::Circle<T>>(m_shape))
-		{
-			auto& obj = std::get<mgeShape::Circle<T>>(m_shape);
-			obj.setShapeAbsolutePosition(std::move(newPosition));
-		}
-		else
-		{
-			_ASSERT(false); //unhandled
-		}
-	}
-
-	T getRotation() const
-	{
-		if (std::holds_alternative<mgeShape::Rectangle<T>>(m_shape))
-		{
-			auto& obj = std::get<mgeShape::Rectangle<T>>(m_shape);
-			return obj.getRotation();
-		}
-		else if (std::holds_alternative<mgeShape::Circle<T>>(m_shape))
-		{
-			auto& obj = std::get<mgeShape::Circle<T>>(m_shape);
-			return obj.getRotation();
-		}
-		return 0;
-	}
-
-	void setRotation(float newRotation)
-	{
-		if (std::holds_alternative<mgeShape::Rectangle<T>>(m_shape))
-		{
-			auto& obj = std::get<mgeShape::Rectangle<T>>(m_shape);
-			obj.setRotation(newRotation);
-		}
-		else if (std::holds_alternative<mgeShape::Circle<T>>(m_shape))
-		{
-			auto& obj = std::get<mgeShape::Circle<T>>(m_shape);
-			obj.setRotation(newRotation);
-		}
-		else
-		{
-			_ASSERT(false); //unhandled
-		}
-	}
-
-	virtual ~MgeVertices() = default;
-
-protected:
-	MgeColor color;
-	SHAPE_VARIANT<T> m_shape;
-
-};

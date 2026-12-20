@@ -35,7 +35,7 @@ static_assert(STATIC_CHECKER < lastMgeReserved);
 //EXAMPLE:
 //struct TemplatedEvent
 //{
-//    MGE_EVENT_TYPE = MgeEventType::lastMgeReserved + 1; // Example event type
+//    MGE_EVENT_TYPE = MgeEventType::lastMgeReserved + 1; // Example event m_type
 //    std::string data = "test";
 //};
 

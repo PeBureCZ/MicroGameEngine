@@ -66,7 +66,7 @@ public:
 			type = SHAPE_TYPE::circle;
 		else 
 		{
-			_ASSERT(false); //unknown shape type
+			_ASSERT(false); //unknown shape m_type
 		}
 	}
 
@@ -111,7 +111,7 @@ public:
 		}
 		else
 		{
-			_ASSERT(false); //unhandled shape type
+			_ASSERT(false); //unhandled shape m_type
 			return false;
 		}
 	}
@@ -153,11 +153,11 @@ public:
 		else if (std::holds_alternative<mgeShape::Circle<T>>(collisionShape))
 		{
 			//not yet
-			_ASSERT(false); //unhandled shape type
+			_ASSERT(false); //unhandled shape m_type
 		}
 		else
 		{
-			_ASSERT(false); //unhandled shape type
+			_ASSERT(false); //unhandled shape m_type
 		}
 	}
 
@@ -285,7 +285,7 @@ public:
 
 private:
 	SHAPE_VARIANT<T> collisionShape;
-	//float rotation = 0.f;
+	//float m_rotation = 0.f;
 	bool isEnabled = false;
 	bool isBlocking = true;
 	SHAPE_TYPE type = SHAPE_TYPE::box;
@@ -337,7 +337,7 @@ public:
 			}
 			else
 			{
-				_ASSERT(false); //unhandled shape type
+				_ASSERT(false); //unhandled shape m_type
 			}
 		}
 		FPoint averageCenter(0, 0);
@@ -519,7 +519,7 @@ public:
 				}
 				else
 				{
-					_ASSERT(false); //unhandled shape type
+					_ASSERT(false); //unhandled shape m_type
 				}
 			}
 		}

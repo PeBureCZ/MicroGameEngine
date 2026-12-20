@@ -10,11 +10,9 @@
 
 
 MgeFrame::MgeFrame(const FPoint& newPosition, const ISize& newSize, GraphicItemLayer layer, const MgeColor& color)
-	: MgeWidget(newPosition, newSize)
-{
-	const MgeVertices<float> drawable(mgeShape::Rectangle<float>(FPoint(0,0), FSize((float)newSize.width, (float)newSize.height)), color);
-	m_graphicComponent = MgeDrawable(drawable, newPosition.asFloat(), 0.f, layer);
-}
+	: m_graphicComponent(MgeDrawable{ newSize.asFloat(), newPosition.asFloat(), layer, color })
+	, MgeWidget(newPosition, newSize)
+{}
 
 MgeFrame::MgeFrame(const FPoint& newPosition, const TextureId& textureId, GraphicItemLayer layer)
 	: MgeWidget(newPosition, ISize(1,1))
@@ -192,35 +190,31 @@ void MgeFrame::setBorder(BorderSide sides, unsigned int width_pxls, const MgeCol
 		return;
 	}
 
-	std::vector<MgeVertices<float>> vecVertices;
-	ISize actualSize = getSize();
 
+	MgeDrawable borders(MgeFrame::getLayer());
+
+	ISize actualSize = getSize();
 	if (flags & static_cast<uint8_t>(BorderSide::Top))
-	{
-		auto shape = mgeShape::Rectangle<float>(FPoint(0.f, 0.f), FSize((float)actualSize.width, (float)m_borderWidth_pxls));
-		vecVertices.emplace_back(shape, m_borderColor);
-	}
+		borders.addShape(FRectangle{ FPoint(), FSize((float)actualSize.width, (float)m_borderWidth_pxls) }, m_borderColor);
 
 	if (flags & static_cast<uint8_t>(BorderSide::Right))
 	{
-		auto shape = mgeShape::Rectangle<float>(FPoint((float)actualSize.width - (float)m_borderWidth_pxls, (float)m_borderWidth_pxls), FSize((float)m_borderWidth_pxls, (float)actualSize.height - (float)m_borderWidth_pxls));
-		vecVertices.emplace_back(shape, m_borderColor);
+		borders.addShape(FRectangle{ FPoint((float)actualSize.width - (float)m_borderWidth_pxls, (float)m_borderWidth_pxls),
+			FSize((float)m_borderWidth_pxls, (float)actualSize.height - (float)m_borderWidth_pxls) }, m_borderColor);
 	}
 
 	if (flags & static_cast<uint8_t>(BorderSide::Bottom))
 	{
-		auto shape = mgeShape::Rectangle<float>(FPoint(0.f, (float)actualSize.height - (float)m_borderWidth_pxls), FSize((float)actualSize.width, (float)m_borderWidth_pxls));
-		vecVertices.emplace_back(shape, m_borderColor);
+		borders.addShape(FRectangle{ FPoint(0.f, (float)actualSize.height - (float)m_borderWidth_pxls), FSize((float)actualSize.width,
+			(float)m_borderWidth_pxls) }, m_borderColor);
 	}
 
 	if (flags & static_cast<uint8_t>(BorderSide::Left))
 	{
-		auto shape = mgeShape::Rectangle<float>(FPoint(0.f, (float)m_borderWidth_pxls), FSize((float)m_borderWidth_pxls, (float)actualSize.height - (float)m_borderWidth_pxls));
-		vecVertices.emplace_back(shape, m_borderColor);
+		borders.addShape(FRectangle{ FPoint(0.f, (float)m_borderWidth_pxls), FSize((float)m_borderWidth_pxls,
+			(float)actualSize.height - (float)m_borderWidth_pxls) }, m_borderColor);
 	}
 
-	MgeDrawable borders(MgeFrame::getLayer());
-	borders.addObjects(std::move(vecVertices));
 	borders.setPosition(getAbsolutePosition());
 	borders.setIsVisible(getIsVisible()); //a border added to a hidden frame must stay hidden
 	borders.setColor(m_borderColor); //sync the stored alpha with the border color

@@ -226,7 +226,7 @@ namespace tsmBasic
 		return { std::to_string(point.x) + ":" + std::to_string(point.y)};
 	}
 
-	/**calculate rotation from two points in wolrd or relative coordination*/
+	/**calculate m_rotation from two points in wolrd or relative coordination*/
 	inline float makeRotation(FPoint pointA, FPoint pointB)
 	{
 		float dx = pointB.x - pointA.x;

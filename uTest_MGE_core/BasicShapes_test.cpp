@@ -43,7 +43,7 @@ TEST(Rectangle, centerWithoutRotation)
 
 TEST(Rectangle, centerRotatesAroundTopLeft)
 {
-	//rotation pivot is the top-left corner (position)
+	//m_rotation pivot is the top-left corner (position)
 	const mgeShape::Rectangle<float> rect(FPoint(0.f, 0.f), FSize(20.f, 10.f), 90.f);
 	expectNear(rect.getCenter(), FPoint(-5.f, 10.f));
 }
@@ -57,46 +57,3 @@ TEST(Circle, storesPositionAndRadius)
 	EXPECT_EQ(circle.getRotation(), 0.f);
 }
 
-TEST(MgeVertices, defaultIsRectangleWithBlackColor)
-{
-	MgeVertices<float> vertices;
-	EXPECT_TRUE(std::holds_alternative<mgeShape::Rectangle<float>>(vertices.getShape()));
-	const auto color = vertices.getColor();
-	EXPECT_EQ(color.r, 0);
-	EXPECT_EQ(color.a, 255);
-}
-
-TEST(MgeVertices, colorSetters)
-{
-	MgeVertices<float> vertices;
-	vertices.setColor(1, 2, 3, 4);
-	EXPECT_EQ(vertices.getColor().r, 1);
-	EXPECT_EQ(vertices.getColor().g, 2);
-	EXPECT_EQ(vertices.getColor().b, 3);
-	EXPECT_EQ(vertices.getColor().a, 4);
-
-	MgeColor newColor(200, 100, 50, 25);
-	vertices.setColor(newColor);
-	EXPECT_EQ(vertices.getColor().r, 200);
-	EXPECT_EQ(vertices.getColor().a, 25);
-}
-
-TEST(MgeVertices, positionAndRotationForRectangle)
-{
-	MgeVertices<float> vertices(mgeShape::Rectangle<float>(FPoint(1.f, 1.f), FSize(5.f, 5.f)));
-	EXPECT_EQ(vertices.getPosition(), FPoint(1.f, 1.f));
-
-	vertices.setAbsoluteDrawablePosition(FPoint(9.f, 8.f));
-	vertices.setRotation(33.f);
-	EXPECT_EQ(vertices.getPosition(), FPoint(9.f, 8.f));
-	EXPECT_EQ(vertices.getRotation(), 33.f);
-}
-
-TEST(MgeVertices, positionForCircle)
-{
-	MgeVertices<float> vertices(mgeShape::Circle<float>(FPoint(2.f, 3.f), 4.f), MgeColor(9, 9, 9));
-	EXPECT_EQ(vertices.getPosition(), FPoint(2.f, 3.f));
-	vertices.setAbsoluteDrawablePosition(FPoint(-1.f, -2.f));
-	EXPECT_EQ(vertices.getPosition(), FPoint(-1.f, -2.f));
-	EXPECT_EQ(vertices.getColor().r, 9);
-}

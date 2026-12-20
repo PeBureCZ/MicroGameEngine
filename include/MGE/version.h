@@ -4,8 +4,8 @@
 
 namespace mgeVersion
 {
-	constexpr std::string_view VERSION = "0.3.0";
-	constexpr std::wstring_view VERSION_W = L"0.3.0";
+	constexpr std::string_view VERSION = "0.3.1";
+	constexpr std::wstring_view VERSION_W = L"0.3.1";
 
 	inline static std::string getVersion()
 	{

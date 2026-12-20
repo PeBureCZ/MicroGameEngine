@@ -14,7 +14,7 @@ enum MgePredefinedComponents : uint64_t
 	GRAPHIC,
 	//add new MGE types here...
 
-	//last MGE component type. Do not assign values greater than this
+	//last MGE component m_type. Do not assign values greater than this
 	LAST_MGE_COMPONENT_TYPE_ENUM = 50000
 
 	//...

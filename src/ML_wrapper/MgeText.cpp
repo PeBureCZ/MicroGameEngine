@@ -82,7 +82,7 @@ void MgeText::setAbsolutePosition(IPoint newPosition)
 		}
 		else
 		{
-			_ASSERT(false); //wrong type
+			_ASSERT(false); //wrong m_type
 		}
 	}
 }
@@ -102,7 +102,7 @@ void MgeText::setIsVisible(bool visible) noexcept
 		}
 		else
 		{
-			_ASSERT(false); //wrong type
+			_ASSERT(false); //wrong m_type
 		}
 	}
 }
@@ -120,7 +120,7 @@ void MgeText::setColor(const MgeColor& newColor)
 		}
 		else
 		{
-			_ASSERT(false); //wrong type
+			_ASSERT(false); //wrong m_type
 		}
 	}
 }
@@ -141,7 +141,7 @@ void MgeText::setText(const std::string& newText)
 		}
 		else
 		{
-			_ASSERT(false); //wrong type
+			_ASSERT(false); //wrong m_type
 		}
 	}
 	else
@@ -175,7 +175,7 @@ void MgeText::appendText(const std::string& newText)
 		}
 		else
 		{
-			_ASSERT(false); //wrong type
+			_ASSERT(false); //wrong m_type
 		}
 	}
 	else
@@ -208,7 +208,7 @@ void MgeText::removeLastCharacter()
 		}
 		else
 		{
-			_ASSERT(false); //wrong type
+			_ASSERT(false); //wrong m_type
 		}
 	}
 	else
@@ -230,7 +230,7 @@ void MgeText::setFontSize(unsigned int newSize)
 		}
 		else
 		{
-			_ASSERT(false); //wrong type
+			_ASSERT(false); //wrong m_type
 		}
 	}
 }
@@ -247,7 +247,7 @@ unsigned int MgeText::getFontSize() const
 		}
 		else
 		{
-			_ASSERT(false); //wrong type
+			_ASSERT(false); //wrong m_type
 			return 0;
 		}
 	}
@@ -280,7 +280,7 @@ MgeColor MgeText::getColor() const noexcept
 	}
 	else
 	{
-		_ASSERT(false); //wrong type
+		_ASSERT(false); //wrong m_type
 		return MgeColor();
 	}
 }
@@ -300,7 +300,7 @@ bool MgeText::isBold() const noexcept
 	}
 	else
 	{
-		_ASSERT(false); //wrong type
+		_ASSERT(false); //wrong m_type
 		return false;
 	}
 }
@@ -322,7 +322,7 @@ void MgeText::setBold(bool setBold)
 		}
 		else
 		{
-			_ASSERT(false); //wrong type
+			_ASSERT(false); //wrong m_type
 		}
 	}
 }
@@ -349,7 +349,7 @@ IPoint MgeText::getAbsolutePosition()
 			return IPoint((int)pos.x, (int)pos.y);
 		}
 	}
-	_ASSERT(false); //wrong type
+	_ASSERT(false); //wrong m_type
 	return IPoint();
 }
 

@@ -49,7 +49,7 @@ public:
     template<typename T>
     [[nodiscard]] const T* get() const noexcept
     {
-        _ASSERT(m_type == T::mgeEventType); // Event type/id mismatch
+        _ASSERT(m_type == T::mgeEventType); // Event m_type/id mismatch
         return std::any_cast<T>(&m_data);
     }
 

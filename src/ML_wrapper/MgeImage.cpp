@@ -27,7 +27,7 @@ namespace
 		case MgeImage::ImgType::HDR: return L".hdr";
 		case MgeImage::ImgType::PIC: return L".pic";
 		case MgeImage::ImgType::PNM: return L".pnm";
-		default: _ASSERT(false); //undefined or unknown type
+		default: _ASSERT(false); //undefined or unknown m_type
 		}
 		return L".png";
 	}
@@ -103,7 +103,7 @@ void MgeImage::copySpriteFrom(const MgeImage& other)
 	//texture reference count only: the copied sf::Sprite already points to the same texture
 	MgeTextureHandler::appendTexture(*this); 
 
-	//copy of the whole layer object = texture, layer, z-position, position, scale, origin, rotation, color (incl. hidden alpha)
+	//copy of the whole layer object = texture, layer, z-position, position, scale, origin, m_rotation, color (incl. hidden alpha)
 	auto newSprite = std::make_shared<MgeLayerObject>(*otherSprite);
 
 	m_sprite = newSprite;

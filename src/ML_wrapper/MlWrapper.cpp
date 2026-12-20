@@ -469,7 +469,7 @@ namespace ML_wrapper
                         m_mainWindow->draw(text);
                     }
                     else
-                        _ASSERT(false); //unknown type
+                        _ASSERT(false); //unknown m_type
                         
                 }
             }

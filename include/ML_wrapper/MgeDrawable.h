@@ -1,5 +1,4 @@
 #pragma once
-#include <SFML\Graphics.hpp>
 #include <vector>
 #include <variant>  
 #include <optional>
@@ -14,18 +13,22 @@ class MgeDrawable : public MgeBasicComponent
 public:
     MgeDrawable() = default;
     explicit MgeDrawable(size_t layer);
-    MgeDrawable(const MgeVertices<float>& drawable, FPoint absolutePositionOffset, float rotation, size_t layer);
+
+    //create a basic frame
+    MgeDrawable(const FSize& size, const FPoint& absolutePositionOffset, size_t layer, const MgeColor& color, float rotation = 0.f);
 
     MgeDrawable(const MgeDrawable& other) = delete;
     MgeDrawable(MgeDrawable&& other) noexcept;
 	MgeDrawable& operator= (const MgeDrawable& other) = delete; 
     MgeDrawable& operator= (MgeDrawable&& other) noexcept;
 
+    void addShape(const SHAPE_VARIANT<float>& shape, const MgeColor& color);
+    void addPolygon(const DPolygon& polygon, const MgeColor& color);
+    void addPolygons(const std::vector<DPolygon>& polygon, const MgeColor& color);
+    void addArcPolygons(const FPoint& center, double radius, double angleDeg, size_t segments, double rotationDeg, const MgeColor& usedColor);
+
     ~MgeDrawable();
 
-    void addObjects(std::vector <MgeVertices<float>> content);
-    void addObjects(sf::VertexArray content);
-    void addObjects(const MgeVertices<float> content);
     [[nodiscard]] GraphicId getUniqueId() const noexcept;
     void setRotation(float newRotation) noexcept;
     [[nodiscard]] float getRotation() const noexcept;
@@ -36,8 +39,6 @@ public:
 
     [[nodiscard]] const std::shared_ptr<MgeLayerObject> getVertices() const noexcept;
     void setColor(const MgeColor& newColor);
-    //logical color (alpha is the set alpha even when the object is hidden)
-    [[nodiscard]] std::optional<MgeColor> getColor() const noexcept;
     void setIsVisible(bool visible) noexcept;
     void moveAbsolutePosition(const FPoint& movedPosBy);
 
@@ -48,20 +49,19 @@ public:
     void setLayer(size_t newLayer);
     void setZPosition(const int64_t newZPosition) noexcept;
     int64_t getZPosition() const noexcept;
+
     //draw group = primary sort key inside the layer (see MgeLayerObject::drawGroup)
     void setDrawGroup(const int64_t newDrawGroup) noexcept;
     [[nodiscard]] int64_t getDrawGroup() const noexcept;
 
 private:
     std::weak_ptr<MgeLayerObject> m_vertices;
-    MgeVertices<float> frameObject;
     FPoint m_absolutePositionOffset;
     float m_rotation = 0.0f;
     std::uint8_t m_alpha = 255;
     bool m_isVisible = true;
 
     void setVerticesColor(const MgeColor& color) noexcept;
-    [[nodiscard]] std::optional<MgeColor> getVerticesColor() const noexcept;
     void setVerticesVisible(bool visible) noexcept;
     void removeVertices() noexcept;
 };

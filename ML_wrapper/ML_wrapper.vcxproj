@@ -110,7 +110,6 @@
     <ClInclude Include="..\include\ML_wrapper\MlCurve.h" />
     <ClInclude Include="..\include\ML_wrapper\MlEvent.h" />
     <ClInclude Include="..\include\ML_wrapper\MlWrapper.h" />
-    <ClInclude Include="..\include\ML_wrapper\ShapeInterpreter.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\MGE_core\MGE_core.vcxproj">
@@ -124,7 +123,6 @@
     <ClCompile Include="..\src\ML_wrapper\MgeTextureHandler.cpp" />
     <ClCompile Include="..\src\ML_wrapper\MlEvent.cpp" />
     <ClCompile Include="..\src\ML_wrapper\MlWrapper.cpp" />
-    <ClCompile Include="..\src\ML_wrapper\ShapeInterpreter.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

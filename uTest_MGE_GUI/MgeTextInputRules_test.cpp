@@ -24,7 +24,7 @@ namespace
 	}
 }
 
-using namespace mge::inputRules;
+using namespace Mge::inputRules;
 
 // ---------- character lists ----------
 
@@ -108,11 +108,11 @@ TEST(InputRuleNumber, separatorNeedsDigitBefore)
 TEST(InputRuleNumber, separatorSetting)
 {
 	NumberRuleSettings dotOnly;
-	dotOnly.m_separator = mgeCore::DecimalSeparator::Dot;
+	dotOnly.m_separator = Mge::DecimalSeparator::Dot;
 	EXPECT_EQ(typeText(number(dotOnly), L"1,5.5"), L"15.5");
 
 	NumberRuleSettings commaOnly;
-	commaOnly.m_separator = mgeCore::DecimalSeparator::Comma;
+	commaOnly.m_separator = Mge::DecimalSeparator::Comma;
 	EXPECT_EQ(typeText(number(commaOnly), L"1.5,5"), L"15,5");
 }
 

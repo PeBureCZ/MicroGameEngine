@@ -15,8 +15,8 @@ public:
 
 	// Note: the menu sets a cursor-leave callback (setOnCursorOver) on the returned button for auto close,
 	// overriding it disables auto close for that row.
-	mge::Button addRollButton(const std::string& butText, VoidCallback onLMBClickFunc = nullptr, VoidCallback onRMBClickFunc = nullptr);
-	mge::Button getMainButton();
+	Mge::Button addRollButton(const std::string& butText, VoidCallback onLMBClickFunc = nullptr, VoidCallback onRMBClickFunc = nullptr);
+	Mge::Button getMainButton();
 
 	void setMainButtonText(std::string_view text);
 
@@ -35,7 +35,7 @@ protected:
 	virtual void onCursorEnterCall() noexcept override;
 
 private:
-	mge::Button m_mainButton;
+	Mge::Button m_mainButton;
 
 	std::vector<std::weak_ptr<MgeButton>> m_rollButtons; //weak ptrs to the rolled buttons (they are also children)
 

@@ -3,6 +3,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <optional>
 
 #include "BasicShapes.h"
 #include "BasicTypes.h"
@@ -47,6 +48,8 @@ public:
 	void maximizeWindow();
 	void minimizeWindow();
 	void restoreWindow();
+	[[nodiscard]] std::optional<ISize> getRenderWindowSize();
+
 	[[nodiscard]] bool isWindowMaximized() const;
 	[[nodiscard]] bool isWindowMinimized() const;
 	void setFullscreen(bool isFullscreen);
@@ -89,8 +92,8 @@ private:
 
 	void processMouseClickEvent(const MouseClick& clickEvent);
 	void processWheelEvent(const WheelScroll& wheelEvent);
-	void processTerminationEvent(const AppTermination& exitEvent);
 	void processResizeEvent();
+	void processTerminationEvent(const AppTermination& exitEvent);
 	void processCloseWindowEvent(const CloseMgeWindowEvent& winEvent);
 	void tickApplication(double deltaTime_sec);
 };

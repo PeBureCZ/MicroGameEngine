@@ -57,7 +57,7 @@ void MgeSizer::resizeChildren()
 
 	struct ChildInfo
 	{
-		mge::Widget widget;
+		Mge::Widget widget;
 		ISize size;
 		ISize minSize;
 		ISize maxSize;
@@ -274,7 +274,7 @@ void MgeSizer::resizeChildren()
 	for (auto& childInfo : childrenInfoVec)
 	{
 		childInfo.widget->setSize(childInfo.size);
-		_ASSERT(childInfo.widget->getAlignment() == GuiAlign::TopLeft); //sizer ignores alignment
+		_ASSERT(childInfo.widget->getAlignment() == GuiAlign::TopLeft); //sizer ignores alignment during auto alignment
 		if (childInfo.widget->getAlignment() != GuiAlign::TopLeft)
 			childInfo.widget->setAlignment(GuiAlign::TopLeft);
 
@@ -286,9 +286,9 @@ void MgeSizer::resizeChildren()
 	}
 }
 
-namespace mge
+namespace Mge
 {
-	Sizer mge::createSizer(SizerType type)
+	Sizer Mge::createSizer(SizerType type)
 	{
 		auto newSizer = std::make_shared<MgeSizer>(type);
 		return newSizer;

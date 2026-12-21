@@ -95,7 +95,7 @@ namespace ML_wrapper
         void doSortLayerIfNeeded(MgeLayer& layer);
         void createLayerIfNeeded(size_t layer);
         /**views follow the render window size*/
-        void updateViewsToWindowSize();
+        ISize updateViewsToWindowSize();
         void applyWindowLock();
 
         template <typename Event>

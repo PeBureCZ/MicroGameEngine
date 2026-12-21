@@ -27,7 +27,7 @@ namespace
 
 TEST(MgeFrame_mock, imageFrameSizeTest)
 {
-	auto exePath = mgeCore::getExecutableLocation();
+	auto exePath = Mge::getExecutableLocation();
 	std::filesystem::path imagePath;
 	try
 	{

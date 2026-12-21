@@ -15,7 +15,7 @@ class MgeTextureHandler
 	friend class MgeImage;
 	static void removeTexture(TextureId textureId);
 	static const sf::Texture& appendTexture(const MgeImage& image);
-	[[nodiscard]] static mgeType::Size<int> getTextureSize(TextureId id);
+	[[nodiscard]] static Mge::Size<int> getTextureSize(TextureId id);
 	static void clearAllTextures();
 	MgeTextureHandler() = delete;
 };

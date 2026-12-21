@@ -2,10 +2,10 @@
 
 #include <string>
 
-namespace mgeVersion
+namespace Mge
 {
-	constexpr std::string_view VERSION = "0.3.1";
-	constexpr std::wstring_view VERSION_W = L"0.3.1";
+	constexpr std::string_view VERSION = "0.3.2";
+	constexpr std::wstring_view VERSION_W = L"0.3.2";
 
 	inline static std::string getVersion()
 	{

@@ -105,7 +105,7 @@ public:
         return content;
     }
 
-    mgeType::Point<float> getPositionAt(float distance) const
+    Mge::Point<float> getPositionAt(float distance) const
     {
         if (sampledPoints.empty())
             return {};
@@ -147,7 +147,7 @@ public:
         return { result.x, result.y};
     }
 
-    mgeType::Point<float> pointAtPercent(float percent) const
+    Mge::Point<float> pointAtPercent(float percent) const
     {
         float distance = percent * totalLength;
         return getPositionAt(distance);
@@ -158,7 +158,7 @@ public:
 		return segmentsCount;
     }
 
-    mgeType::Point<float> pointAtSegment(size_t segmentIndex) const
+    Mge::Point<float> pointAtSegment(size_t segmentIndex) const
     {
         if (segmentIndex >= segmentsCount)
         {

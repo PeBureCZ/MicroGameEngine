@@ -17,7 +17,7 @@ namespace
 BaseApp::BaseApp(bool fullscreen, const std::wstring& appName)
 {
     timeBeginPeriod(1);   // 1 ms timer precision for accurate frame sleeps
-    mgeCore::setThisThreadAsMain();
+    Mge::setThisThreadAsMain();
     ML_wrapper::initializeMlWrapper(fullscreen, appName);
     sharedMlWrapper = ML_wrapper::getGlobalMlWrapper();
     gameIsRunning = true;
@@ -124,9 +124,9 @@ bool BaseApp::isRunning() const
 
 void BaseApp::runApp()
 {
-    if (!mgeCore::mainThreadIsSet())
-        mgeCore::setThisThreadAsMain();
-    _ASSERT(mgeCore::mainThreadIsSet());
+    if (!Mge::mainThreadIsSet())
+        Mge::setThisThreadAsMain();
+    _ASSERT(Mge::mainThreadIsSet());
     std::chrono::duration<double> delta_sec(0.0);
 
     while (isRunning())
@@ -214,6 +214,11 @@ void BaseApp::minimizeWindow()
 void BaseApp::restoreWindow()
 {
 	getMlWrapper()->restoreWindow();
+}
+
+std::optional<ISize> BaseApp::getRenderWindowSize()
+{
+    return getMlWrapper()->getRenderWindowSize();
 }
 
 bool BaseApp::isWindowMaximized() const

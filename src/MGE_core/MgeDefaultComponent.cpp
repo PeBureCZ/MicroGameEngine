@@ -80,7 +80,7 @@ const std::shared_ptr<MgeActor> MgeDefaultComponent::getMasterParent() const noe
 			if (checkedChild && checkedChild == child)
 			{
 				checkedChild->editMgeDefaultComponent().setParent();
-				m_children.erase(it); //removal only detaches the child; destroying is done by mge::destroyActor
+				m_children.erase(it); //removal only detaches the child; destroying is done by Mge::destroyActor
 				return true;
 			}
 		}
@@ -98,7 +98,7 @@ const std::shared_ptr<MgeActor> MgeDefaultComponent::getMasterParent() const noe
 			if (checkedChild && checkedChild->getId() == childId)
 			{
 				checkedChild->editMgeDefaultComponent().setParent();
-				m_children.erase(it); //removal only detaches the child; destroying is done by mge::destroyActor
+				m_children.erase(it); //removal only detaches the child; destroying is done by Mge::destroyActor
 				return true;
 			}
 		}

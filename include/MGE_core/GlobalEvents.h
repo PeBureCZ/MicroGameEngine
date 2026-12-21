@@ -6,6 +6,7 @@
 #include <memory>
 
 #include "MgeObject.h"
+#include "BasicTypes.h"
 
 enum MgeEventType : uint64_t
 {
@@ -42,6 +43,7 @@ static_assert(STATIC_CHECKER < lastMgeReserved);
 struct ResizeWindowEvent
 {
     MGE_EVENT_TYPE = MgeEventType::ResizeRenderWindow;
+    ISize m_newWindowSize;
 };
 
 struct CloseMgeWindowEvent

@@ -60,14 +60,14 @@ ISize MgeTextureHandler::getTextureSize(TextureId id)
         if (texture.first.getPath() == id.getPath())
         {
             sf::Vector2u texSize = texture.second.second.getSize();
-            static mgeType::Size<int> size;
+            static Mge::Size<int> size;
             size.width = static_cast<int>(texSize.x);
             size.height = static_cast<int>(texSize.y);
             return size;
         }
     }
     _ASSERT(false); //texture not found - maybe not loaded yet
-    return mgeType::Size<int>();
+    return Mge::Size<int>();
 }
 
 void MgeTextureHandler::clearAllTextures()

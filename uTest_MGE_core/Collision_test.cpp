@@ -8,8 +8,8 @@
 
 namespace
 {
-	using Rect = mgeShape::Rectangle<float>;
-	using Circle = mgeShape::Circle<float>;
+	using Rect = Mge::Rectangle<float>;
+	using Circle = Mge::Circle<float>;
 
 	/**restores the global cell size after each test*/
 	class CollisionSystemTest : public ::testing::Test
@@ -18,7 +18,7 @@ namespace
 		void SetUp() override { m_savedCellSize = CollisionSystem::getCellSize(); }
 		void TearDown() override { CollisionSystem::setCellSize(m_savedCellSize); }
 	private:
-		mgeType::Size<size_t> m_savedCellSize;
+		Mge::Size<size_t> m_savedCellSize;
 	};
 
 	struct DummyOwner
@@ -85,9 +85,9 @@ TEST(Trigger, rescaleFloatBox)
 TEST(Trigger, rescaleIntBoxKeepsFractionalScale)
 {
 	auto sizeOf = [](const Trigger<int>& trigger)
-		{ return std::get<mgeShape::Rectangle<int>>(trigger.getShape()).getSize(); };
+		{ return std::get<Mge::Rectangle<int>>(trigger.getShape()).getSize(); };
 
-	Trigger<int> trigger(true, mgeShape::Rectangle<int>(IPoint(0, 0), ISize(90, 60)));
+	Trigger<int> trigger(true, Mge::Rectangle<int>(IPoint(0, 0), ISize(90, 60)));
 	trigger.rescaleShape(1.0, 0.5); //would be truncated to 0 when the scale is cast to int
 	EXPECT_EQ(sizeOf(trigger), ISize(90, 30));
 	EXPECT_TRUE(trigger.isPointInside(IPoint(45, 15)));
@@ -140,13 +140,13 @@ TEST(CellId, equalityAndHash)
 
 TEST_F(CollisionSystemTest, cellSizeCanBeChanged)
 {
-	CollisionSystem::setCellSize(mgeType::Size<size_t>(100, 50));
-	EXPECT_EQ(CollisionSystem::getCellSize(), (mgeType::Size<size_t>(100, 50)));
+	CollisionSystem::setCellSize(Mge::Size<size_t>(100, 50));
+	EXPECT_EQ(CollisionSystem::getCellSize(), (Mge::Size<size_t>(100, 50)));
 }
 
 TEST_F(CollisionSystemTest, positiveCoordinatesMapToCells)
 {
-	CollisionSystem::setCellSize(mgeType::Size<size_t>(100, 50));
+	CollisionSystem::setCellSize(Mge::Size<size_t>(100, 50));
 	EXPECT_EQ(CollisionSystem::getCellIdForPosition(FPoint(0.f, 0.f)), CellId(0, 0));
 	EXPECT_EQ(CollisionSystem::getCellIdForPosition(FPoint(99.f, 49.f)), CellId(0, 0));
 	EXPECT_EQ(CollisionSystem::getCellIdForPosition(FPoint(100.f, 50.f)), CellId(1, 1));
@@ -155,7 +155,7 @@ TEST_F(CollisionSystemTest, positiveCoordinatesMapToCells)
 
 TEST_F(CollisionSystemTest, negativeCoordinatesMapToNegativeCells)
 {
-	CollisionSystem::setCellSize(mgeType::Size<size_t>(100, 100));
+	CollisionSystem::setCellSize(Mge::Size<size_t>(100, 100));
 	EXPECT_EQ(CollisionSystem::getCellIdForPosition(FPoint(-1.f, -1.f)), CellId(-1, -1));
 	EXPECT_EQ(CollisionSystem::getCellIdForPosition(FPoint(-150.f, 50.f)), CellId(-2, 0));
 	EXPECT_NE(CollisionSystem::getCellIdForPosition(FPoint(-1.f, 0.f)),
@@ -209,7 +209,7 @@ TEST_F(CollisionSystemTest, componentCollectsUniqueChannels)
 
 TEST_F(CollisionSystemTest, componentInsideOneCellOccupiesOnlyThatCell)
 {
-	CollisionSystem::setCellSize(mgeType::Size<size_t>(100, 100));
+	CollisionSystem::setCellSize(Mge::Size<size_t>(100, 100));
 	CollisionComponent<DummyOwner> component(DummyOwner{});
 	component.addTrigger(std::make_shared<Trigger<float>>(true, Circle(FPoint(150.f, 150.f), 10.f)));
 
@@ -219,7 +219,7 @@ TEST_F(CollisionSystemTest, componentInsideOneCellOccupiesOnlyThatCell)
 
 TEST_F(CollisionSystemTest, componentOnCellBorderOccupiesNeighbourCells)
 {
-	CollisionSystem::setCellSize(mgeType::Size<size_t>(100, 100));
+	CollisionSystem::setCellSize(Mge::Size<size_t>(100, 100));
 	CollisionComponent<DummyOwner> component(DummyOwner{});
 	component.addTrigger(std::make_shared<Trigger<float>>(true, Circle(FPoint(195.f, 150.f), 10.f)));
 
@@ -232,7 +232,7 @@ TEST_F(CollisionSystemTest, componentOnCellBorderOccupiesNeighbourCells)
 
 TEST_F(CollisionSystemTest, setOriginRecalculatesCellsOnRequest)
 {
-	CollisionSystem::setCellSize(mgeType::Size<size_t>(100, 100));
+	CollisionSystem::setCellSize(Mge::Size<size_t>(100, 100));
 	CollisionComponent<DummyOwner> component(DummyOwner{});
 	component.addTrigger(std::make_shared<Trigger<float>>(true, Circle(FPoint(50.f, 50.f), 1.f)));
 	ASSERT_EQ(component.getOccupiedCells().front(), CellId(0, 0));
@@ -247,7 +247,7 @@ TEST_F(CollisionSystemTest, setOriginRecalculatesCellsOnRequest)
 
 TEST_F(CollisionSystemTest, channelStoresElementsPerCell)
 {
-	CollisionSystem::setCellSize(mgeType::Size<size_t>(100, 100));
+	CollisionSystem::setCellSize(Mge::Size<size_t>(100, 100));
 	CollisionChannel<DummyOwner> channel(5);
 	EXPECT_EQ(channel.getChannelId(), 5);
 
@@ -263,7 +263,7 @@ TEST_F(CollisionSystemTest, channelStoresElementsPerCell)
 
 TEST_F(CollisionSystemTest, channelRemovesElementFromAllItsCells)
 {
-	CollisionSystem::setCellSize(mgeType::Size<size_t>(100, 100));
+	CollisionSystem::setCellSize(Mge::Size<size_t>(100, 100));
 	CollisionChannel<DummyOwner> channel(1);
 
 	auto component = std::make_shared<CollisionComponent<DummyOwner>>(DummyOwner{});
@@ -281,7 +281,7 @@ TEST_F(CollisionSystemTest, channelRemovesElementFromAllItsCells)
 
 TEST_F(CollisionSystemTest, channelCellIdsForPositionIncludesNeighbours)
 {
-	CollisionSystem::setCellSize(mgeType::Size<size_t>(100, 100));
+	CollisionSystem::setCellSize(Mge::Size<size_t>(100, 100));
 	CollisionChannel<DummyOwner> channel(1);
 	EXPECT_TRUE(channel.getCellIdsForPosition(FPoint(150.f, 150.f), 10.f).empty()); //no element in the central cell
 

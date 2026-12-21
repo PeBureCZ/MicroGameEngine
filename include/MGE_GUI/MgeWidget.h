@@ -20,7 +20,7 @@ using VoidCallback = std::function<void()>;
 
 class MgeWidget;
 
-namespace mge
+namespace Mge
 {
 	using Widget = std::shared_ptr<MgeWidget>;
 	Widget createWidget(const FPoint& position = FPoint(), const ISize& size = ISize(1, 1));
@@ -71,7 +71,7 @@ public:
 	void requestFocus();
 	void releaseFocus();
 
-	void addWidget(mge::Widget child, std::optional<size_t> toIndex = std::nullopt);
+	void addWidget(Mge::Widget child, std::optional<size_t> toIndex = std::nullopt);
 
 	[[nodiscard]] bool getIsFocusable() const noexcept;
 	void setIsFocusable(bool focusable) noexcept;
@@ -91,7 +91,7 @@ public:
 	virtual ~MgeWidget() = default;
 
 protected:
-	mge::Widget getSelfPtr() noexcept;
+	Mge::Widget getSelfPtr() noexcept;
 	virtual void onInitialize();
 
 

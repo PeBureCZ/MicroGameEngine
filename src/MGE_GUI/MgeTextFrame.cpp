@@ -61,7 +61,7 @@ void MgeTextFrame::addTextLine(std::wstring text, unsigned int height_pxls, MgeC
 {
 	try
 	{
-		std::string text_utf8 = mgeCore::toUTF8(text);
+		std::string text_utf8 = Mge::toUTF8(text);
 		addTextLine(std::move(text_utf8), height_pxls, color, bold);
 	}
 	catch (...)
@@ -366,7 +366,7 @@ void MgeTextFrame::processTextKeyEnteredEvent(const TextKeyEnteredEvent& eventDa
 	if (eventData.m_textAsUtf8.empty())
 		return;
 
-	if (mgeCore::isControlCharacter(eventData.m_textAsUtf8))
+	if (Mge::isControlCharacter(eventData.m_textAsUtf8))
 		return;
 
 	if (!isTypedTextAllowed(eventData.m_textAsUtf8))
@@ -388,12 +388,12 @@ bool MgeTextFrame::isTypedTextAllowed(const std::string& typedText_utf8) const n
 
 	try
 	{
-		const std::wstring typedText = mgeCore::fromUTF8(typedText_utf8);
+		const std::wstring typedText = Mge::fromUTF8(typedText_utf8);
 		if (typedText.size() != 1) //empty, more characters, or a character above U+FFFF (surrogate pair)
 			return false;
 
 		const wchar_t newChar = typedText.front();
-		std::wstring candidateText = (m_frameTexts.empty()) ? std::wstring() : mgeCore::fromUTF8(m_frameTexts.back().getText());
+		std::wstring candidateText = (m_frameTexts.empty()) ? std::wstring() : Mge::fromUTF8(m_frameTexts.back().getText());
 		candidateText.push_back(newChar);
 
 		return std::all_of(m_inputRules.begin(), m_inputRules.end(),
@@ -416,9 +416,9 @@ void MgeTextFrame::applyDrawGroupToGraphics() noexcept
 	}
 }
 
-namespace mge
+namespace Mge
 {
-	TextFrame mge::createTextFrame(const FPoint& position, const ISize& size, std::string text, unsigned int characterSize_pxls,
+	TextFrame Mge::createTextFrame(const FPoint& position, const ISize& size, std::string text, unsigned int characterSize_pxls,
 		GraphicItemLayer layer, const MgeColor& textColor, const MgeColor& frameColor)
 	{
 		auto newTextFrame = std::make_shared<MgeTextFrame>(position, size, text, characterSize_pxls, layer, textColor, frameColor);
@@ -427,13 +427,13 @@ namespace mge
 
 	TextFrame createTextFrame(const FPoint& newPosition, const ISize& size, const std::wstring& text, unsigned int characterSize_pxls, GraphicItemLayer layer, const MgeColor& textColor, const MgeColor& color)
 	{
-		std::string utf8text = mgeCore::toUTF8(text);
+		std::string utf8text = Mge::toUTF8(text);
 		return createTextFrame(newPosition, size, std::move(utf8text), characterSize_pxls, layer, textColor, color);
 	}
 
 	TextFrame createEditableTextFrame(const FPoint& position, const ISize& size, const std::wstring& text, unsigned int characterSize_pxls, GraphicItemLayer layer, const MgeColor& textColor, const MgeColor& color)
 	{
-		std::string utf8text = mgeCore::toUTF8(text);
+		std::string utf8text = Mge::toUTF8(text);
 		auto newTextFrame = std::make_shared<MgeTextFrame>(position, size, std::move(utf8text), characterSize_pxls, layer, textColor, color, true);
 		return newTextFrame;
 	}

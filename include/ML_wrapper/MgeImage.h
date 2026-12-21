@@ -83,7 +83,7 @@ public:
 
 private:
 
-	void createNewSprite(size_t usedLayer, int64_t zPosition = mgeCore::getDefaultZPosition(), const FSize& currentScale = FSize(1.0f, 1.0f),
+	void createNewSprite(size_t usedLayer, int64_t zPosition = Mge::getDefaultZPosition(), const FSize& currentScale = FSize(1.0f, 1.0f),
 		const MgeColor& currentColor = MgeColor(255, 255, 255, 255));
 	void destroySprite() noexcept;
 	void copySpriteFrom(const MgeImage& other);

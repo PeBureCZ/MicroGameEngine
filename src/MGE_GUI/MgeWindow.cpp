@@ -81,7 +81,7 @@ void MgeWindow::setCloseButton(std::shared_ptr<MgeButton> closeButton) noexcept
 	m_closeButton = closeButton;
 }
 
-mge::Button MgeWindow::getCloseButton()
+Mge::Button MgeWindow::getCloseButton()
 {
 	return m_closeButton.lock();
 }
@@ -90,14 +90,14 @@ void MgeWindow::onInitialize()
 {
 	try
 	{
-		auto windowMainSizer = mge::createSizer(SizerType::VERTICAL);
+		auto windowMainSizer = Mge::createSizer(SizerType::VERTICAL);
 
-		auto windowBar = mge::createFrame(FPoint(), ISize(1, 1), GraphicItemLayer::WINDOW_LAYER);
+		auto windowBar = Mge::createFrame(FPoint(), ISize(1, 1), GraphicItemLayer::WINDOW_LAYER);
 		windowBar->setColor(DEFAULT_BAR_COLOR);
 		windowBar->setMinSize(MIN_WINDOW_WIDTH_PXLS, MIN_WINDOW_HEIGHT_PXLS);
 		windowBar->setMaxSize(MAX_WINDOW_BAR_WIDTH_PXLS, DEF_WINDOW_BAR_HEIGHT_PXLS);
 
-		auto windowCloseButton = mge::createButton(FPoint(), ISize(MIN_WINDOW_HEIGHT_PXLS, MIN_WINDOW_HEIGHT_PXLS), GraphicItemLayer::WINDOW_LAYER);
+		auto windowCloseButton = Mge::createButton(FPoint(), ISize(MIN_WINDOW_HEIGHT_PXLS, MIN_WINDOW_HEIGHT_PXLS), GraphicItemLayer::WINDOW_LAYER);
 		windowCloseButton->setAlignment(GuiAlign::TopRight);
 		windowCloseButton->setColor(MgeColor(240, 240, 240));
 		windowCloseButton->setHoveredColor(MgeColor(255, 0, 0));
@@ -121,9 +121,9 @@ void MgeWindow::onInitialize()
 
 MgeWindow::~MgeWindow()
 {
-	for (mge::Actor& child : editChildren())
+	for (Mge::Actor& child : editChildren())
 	{
-		if (mge::Button button = std::dynamic_pointer_cast<MgeButton>(child))
+		if (Mge::Button button = std::dynamic_pointer_cast<MgeButton>(child))
 		{ //remove all callbacks to avoid calling functions from this class
 			button->setOnLMBClick(nullptr);
 			button->setOnRMBClick(nullptr);
@@ -132,16 +132,16 @@ MgeWindow::~MgeWindow()
 	}
 }
 
-namespace mge
+namespace Mge
 {
-	Window mge::createEmptyWindow(const FPoint& newPosition, const ISize& size, GraphicItemLayer layer, MgeColor color)
+	Window Mge::createEmptyWindow(const FPoint& newPosition, const ISize& size, GraphicItemLayer layer, MgeColor color)
 	{
 		auto newWindow = std::make_shared<MgeWindow>(newPosition, size, layer, color);
 		newWindow->initialize();
 		return newWindow;
 	}
 
-	Window createCustomWindow(Widget&& content, std::vector<Trigger<int>>&& snapCollision, mge::Button closeButton, const FPoint& newPosition, GraphicItemLayer layer)
+	Window createCustomWindow(Widget&& content, std::vector<Trigger<int>>&& snapCollision, Mge::Button closeButton, const FPoint& newPosition, GraphicItemLayer layer)
 	{
 		_ASSERT(content);
 		if (!content)

@@ -10,7 +10,7 @@ enum class SizerType : bool
 
 class MgeSizer;
 
-namespace mge
+namespace Mge
 {
 	using Sizer = std::shared_ptr<MgeSizer>;
 	Sizer createSizer(SizerType type);

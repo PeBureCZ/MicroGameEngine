@@ -3,7 +3,7 @@
 constexpr MgeColor DEFAULT_IMAGE_COLOR = MgeColor(255, 255, 255);
 constexpr MgeColor DISABLED_IMAGE_COLOR = MgeColor(255, 255, 255, 128); //semi-transparent
 
-MgeButton::MgeButton(const FPoint& position, mgeType::Size<int> newSize, GraphicItemLayer layer)
+MgeButton::MgeButton(const FPoint& position, Mge::Size<int> newSize, GraphicItemLayer layer)
 	: MgeFrame(position, newSize, layer)
 	
 {
@@ -228,7 +228,7 @@ void MgeButton::setButtonText(const std::string& butText_utf8, unsigned int char
 {
 	int64_t zPos = m_buttonText
 		? m_buttonText->getZPosition()
-		: mgeCore::getDefaultZPosition(mgeCore::ZPositionAdditionMode::Text);
+		: Mge::getDefaultZPosition(Mge::ZPositionAdditionMode::Text);
 	m_buttonText.reset();
 
 	addTextToButton(butText_utf8, characterSize_pxls, align, getTextColor(), zPos);
@@ -254,12 +254,12 @@ void MgeButton::editButtonText(const std::string& butText_utf8, unsigned int cha
 
 void MgeButton::setButtonText(const std::wstring& butText, unsigned int characterSize_pxls, GuiAlign align)
 {
-	MgeButton::setButtonText(mgeCore::toUTF8(butText), characterSize_pxls, align);
+	MgeButton::setButtonText(Mge::toUTF8(butText), characterSize_pxls, align);
 }
 
 void MgeButton::editButtonText(const std::wstring& butText, unsigned int characterSize_pxls, GuiAlign align)
 {
-	MgeButton::editButtonText(mgeCore::toUTF8(butText), characterSize_pxls, align);
+	MgeButton::editButtonText(Mge::toUTF8(butText), characterSize_pxls, align);
 
 }
 
@@ -375,9 +375,9 @@ void MgeButton::applyDrawGroupToGraphics() noexcept
 		m_buttonText->setDrawGroup(getDrawGroup());
 }
 
-namespace mge
+namespace Mge
 {
-	Button mge::createButton(const FPoint& position, const ISize& size, GraphicItemLayer layer)
+	Button Mge::createButton(const FPoint& position, const ISize& size, GraphicItemLayer layer)
 	{
 		auto newButton = std::make_shared<MgeButton>(position, size, layer);
 		return newButton;

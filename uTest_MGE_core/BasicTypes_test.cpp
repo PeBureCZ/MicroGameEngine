@@ -116,54 +116,54 @@ TEST(Line, interpolation)
 	EXPECT_EQ(line.midpoint(), FPoint(5.f, -10.f));
 }
 
-// ---------- tsmBasic helpers ----------
+// ---------- Mge helpers ----------
 
-TEST(TsmBasic, distance)
+TEST(Mge, distance)
 {
-	EXPECT_FLOAT_EQ(tsmBasic::getDistance(FPoint(0.f, 0.f), FPoint(3.f, 4.f)), 5.f);
-	EXPECT_FLOAT_EQ(tsmBasic::getDistance(FPoint(2.f, 2.f), FPoint(2.f, 2.f)), 0.f);
+	EXPECT_FLOAT_EQ(Mge::getDistance(FPoint(0.f, 0.f), FPoint(3.f, 4.f)), 5.f);
+	EXPECT_FLOAT_EQ(Mge::getDistance(FPoint(2.f, 2.f), FPoint(2.f, 2.f)), 0.f);
 }
 
-TEST(TsmBasic, makeRotationInDegrees)
+TEST(Mge, makeRotationInDegrees)
 {
-	EXPECT_NEAR(tsmBasic::makeRotation(FPoint(0.f, 0.f), FPoint(1.f, 0.f)), 0.f, 1e-4f);
-	EXPECT_NEAR(tsmBasic::makeRotation(FPoint(0.f, 0.f), FPoint(0.f, 1.f)), 90.f, 1e-4f);
-	EXPECT_NEAR(tsmBasic::makeRotation(FPoint(0.f, 0.f), FPoint(-1.f, 0.f)), 180.f, 1e-4f);
-	EXPECT_NEAR(tsmBasic::makeRotation(FPoint(0.f, 0.f), FPoint(0.f, -1.f)), -90.f, 1e-4f);
+	EXPECT_NEAR(Mge::makeRotation(FPoint(0.f, 0.f), FPoint(1.f, 0.f)), 0.f, 1e-4f);
+	EXPECT_NEAR(Mge::makeRotation(FPoint(0.f, 0.f), FPoint(0.f, 1.f)), 90.f, 1e-4f);
+	EXPECT_NEAR(Mge::makeRotation(FPoint(0.f, 0.f), FPoint(-1.f, 0.f)), 180.f, 1e-4f);
+	EXPECT_NEAR(Mge::makeRotation(FPoint(0.f, 0.f), FPoint(0.f, -1.f)), -90.f, 1e-4f);
 }
 
-TEST(TsmBasic, rotatePointAroundPivot)
+TEST(Mge, rotatePointAroundPivot)
 {
 	const FPoint pivot(10.f, 10.f);
-	EXPECT_EQ(tsmBasic::getRotatedPointArountPivot(FPoint(20.f, 10.f), pivot, 90.0), FPoint(10.f, 20.f));
-	EXPECT_EQ(tsmBasic::getRotatedPointArountPivot(FPoint(20.f, 10.f), pivot, 180.0), FPoint(0.f, 10.f));
-	EXPECT_EQ(tsmBasic::getRotatedPointArountPivot(FPoint(20.f, 10.f), pivot, 0.0), FPoint(20.f, 10.f));
+	EXPECT_EQ(Mge::getRotatedPointArountPivot(FPoint(20.f, 10.f), pivot, 90.0), FPoint(10.f, 20.f));
+	EXPECT_EQ(Mge::getRotatedPointArountPivot(FPoint(20.f, 10.f), pivot, 180.0), FPoint(0.f, 10.f));
+	EXPECT_EQ(Mge::getRotatedPointArountPivot(FPoint(20.f, 10.f), pivot, 0.0), FPoint(20.f, 10.f));
 }
 
-TEST(TsmBasic, pointToStringRoundTrip)
+TEST(Mge, pointToStringRoundTrip)
 {
 	const FPoint point(12.5f, -3.25f);
-	const auto text = tsmBasic::convertFPointToStr(point);
-	const auto parsed = tsmBasic::convertStrToFPoint(text);
+	const auto text = Mge::convertFPointToStr(point);
+	const auto parsed = Mge::convertStrToFPoint(text);
 	ASSERT_TRUE(parsed.has_value());
 	EXPECT_EQ(*parsed, point);
 }
 
-TEST(TsmBasic, stringToPointParsesValidInput)
+TEST(Mge, stringToPointParsesValidInput)
 {
-	const auto parsed = tsmBasic::convertStrToFPoint("1.5:-2");
+	const auto parsed = Mge::convertStrToFPoint("1.5:-2");
 	ASSERT_TRUE(parsed.has_value());
 	EXPECT_EQ(*parsed, FPoint(1.5f, -2.f));
 }
 
-TEST(TsmBasic, stringToPointRejectsInvalidInput)
+TEST(Mge, stringToPointRejectsInvalidInput)
 {
-	EXPECT_FALSE(tsmBasic::convertStrToFPoint("").has_value());
-	EXPECT_FALSE(tsmBasic::convertStrToFPoint("1.5").has_value());     //no colon
-	EXPECT_FALSE(tsmBasic::convertStrToFPoint("a:2").has_value());     //bad x
-	EXPECT_FALSE(tsmBasic::convertStrToFPoint("1:2b").has_value());    //trailing garbage
-	EXPECT_FALSE(tsmBasic::convertStrToFPoint("1:").has_value());      //missing y
-	EXPECT_FALSE(tsmBasic::convertStrToFPoint(":1").has_value());      //missing x
+	EXPECT_FALSE(Mge::convertStrToFPoint("").has_value());
+	EXPECT_FALSE(Mge::convertStrToFPoint("1.5").has_value());     //no colon
+	EXPECT_FALSE(Mge::convertStrToFPoint("a:2").has_value());     //bad x
+	EXPECT_FALSE(Mge::convertStrToFPoint("1:2b").has_value());    //trailing garbage
+	EXPECT_FALSE(Mge::convertStrToFPoint("1:").has_value());      //missing y
+	EXPECT_FALSE(Mge::convertStrToFPoint(":1").has_value());      //missing x
 }
 
 // ---------- BasicTransform ----------

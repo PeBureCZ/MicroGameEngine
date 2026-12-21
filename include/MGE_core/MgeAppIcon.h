@@ -10,7 +10,7 @@
 * The engine loads this icon onto the window automatically; without the resource the default icon stays.
 */
 
-namespace mgeCore
+namespace Mge
 {
 	/**resource name used in app.rc (case insensitive)*/
 	constexpr const wchar_t* MGE_APP_ICON_NAME = L"MGE_APP_ICON";

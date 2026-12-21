@@ -23,7 +23,7 @@ struct TextureId
 {
 public:
 	TextureId(std::string usedPath_utf8 = "")
-		: m_path(mgeCore::fromUTF8(usedPath_utf8))
+		: m_path(Mge::fromUTF8(usedPath_utf8))
 	{}
 
 	TextureId(std::wstring usedPath) noexcept

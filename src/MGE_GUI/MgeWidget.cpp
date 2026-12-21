@@ -58,6 +58,7 @@ void MgeWidget::setSize(const ISize& size) noexcept
 	newSize.height = std::clamp(newSize.height, m_minSize.height, m_maxSize.height);
 
 	editMgeDefaultComponent().setSize(newSize.asFloat());
+	setAlignment(getAlignment());
 	for (auto& child : getChildren())
 	{
 		_ASSERT(child);
@@ -69,7 +70,7 @@ void MgeWidget::setSize(const ISize& size) noexcept
 	}
 }
 
-mge::Widget MgeWidget::getSelfPtr() noexcept
+Mge::Widget MgeWidget::getSelfPtr() noexcept
 {
 	auto self = getSelf();
 	_ASSERT(self);
@@ -79,7 +80,7 @@ mge::Widget MgeWidget::getSelfPtr() noexcept
 FPoint MgeWidget::getAlignmentOffset() const noexcept
 {
 	FPoint offset{};
-	mge::Widget widget;
+	Mge::Widget widget;
 	try
 	{
 		widget = std::dynamic_pointer_cast<MgeWidget>(getParent());
@@ -99,7 +100,7 @@ FPoint MgeWidget::getAlignmentOffset() const noexcept
 	FSize parentSize = widget->getSize().asFloat();
 	auto thisSize = getSize();
 
-	switch (m_alignment)
+ 	switch (m_alignment)
 	{
 	case GuiAlign::TopLeft: break;
 	case GuiAlign::MiddleLeft: offset.x = 0; offset.y = (parentSize.height - thisSize.height) / 2; break;
@@ -163,7 +164,7 @@ void MgeWidget::onCursorLeaveCall() noexcept
 void MgeWidget::setBasicCollision()
 {
 	m_collisions.clear();
-	editCollisions().push_back(Trigger<int>(true, mgeShape::Rectangle<int>(getAbsolutePosition().asInt(), getSize())));
+	editCollisions().push_back(Trigger<int>(true, Mge::Rectangle<int>(getAbsolutePosition().asInt(), getSize())));
 }
 
 void MgeWidget::setActualSizeAsLastLayoutSize() noexcept
@@ -297,7 +298,7 @@ void MgeWidget::layout() noexcept
 	lastLayoutAbsolutePosition = getAbsolutePosition();
 }
 
-void MgeWidget::addWidget(mge::Widget child, std::optional<size_t> toIndex)
+void MgeWidget::addWidget(Mge::Widget child, std::optional<size_t> toIndex)
 {
 	auto actorChild = std::dynamic_pointer_cast<MgeActor>(child);
 	_ASSERT(getSelfPtr() && actorChild && getSelfPtr() != child);
@@ -400,14 +401,14 @@ WidgetId MgeWidget::getWidgetId() const noexcept
 	return reinterpret_cast<WidgetId>(this);
 }
 
-namespace mge
+namespace Mge
 {
-	Widget mge::createWidget(const FPoint& position, const ISize& size)
+	Widget Mge::createWidget(const FPoint& position, const ISize& size)
 	{
 		return std::make_shared<MgeWidget>(position, size);
 	}
 
-	bool destroyWidget(mge::Widget widgetToClose)
+	bool destroyWidget(Mge::Widget widgetToClose)
 	{
 		return destroyActor(std::move(widgetToClose));
 	}

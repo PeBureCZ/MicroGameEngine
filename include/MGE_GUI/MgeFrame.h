@@ -10,10 +10,6 @@
 #include "MgeDrawable.h"
 #include "GraphicDependencies.h"
 
-constexpr MgeColor DEFAULT_TEXT_COLOR = MgeColor(0, 0, 0, 255);
-constexpr MgeColor DISABLED_TEXT_COLOR = MgeColor(50, 50, 50, 200);
-constexpr MgeColor DEFAULT_FRAME_COLOR = MgeColor(200, 200, 200, 255);
-
 class MgeButton;
 class MgeFrame;
 
@@ -38,11 +34,11 @@ constexpr BorderSide operator|(BorderSide lhs, BorderSide rhs)
 		static_cast<uint8_t>(rhs));
 }
 
-namespace mge
+namespace Mge
 {
 	using Frame = std::shared_ptr<MgeFrame>;
 	Frame createFrame(const FPoint& newPosition = FPoint(), const ISize& newSize = ISize(1, 1),
-		GraphicItemLayer layer = GraphicItemLayer::GUI_LAYER, const MgeColor& color = DEFAULT_FRAME_COLOR);
+		GraphicItemLayer layer = GraphicItemLayer::GUI_LAYER, const MgeColor& color = Mge::Color::DEFAULT_FRAME);
 	Frame createFrame(const FPoint& newPosition, const TextureId& textureId, GraphicItemLayer layer = GraphicItemLayer::GUI_LAYER);
 }
 
@@ -50,7 +46,7 @@ class MgeFrame : public MgeWidget
 {
 public:
 	MgeFrame(const FPoint& newPosition, const ISize& newSize, GraphicItemLayer layer = GraphicItemLayer::GUI_LAYER,
-		const MgeColor& color = DEFAULT_FRAME_COLOR);
+		const MgeColor& color = Mge::Color::DEFAULT_FRAME);
 	MgeFrame(const FPoint& newPosition, const TextureId& textureId, GraphicItemLayer layer = GraphicItemLayer::GUI_LAYER);
 
 	void setImage(TextureId textureId, bool persistDrawGroup = true);
@@ -77,7 +73,7 @@ public:
 
 protected:
 
-	IPoint getAlignedPosition(GuiAlign align, mgeType::Size<int> objectSize);
+	IPoint getAlignedPosition(GuiAlign align, Mge::Size<int> objectSize);
 	void applyDrawGroupToGraphics() noexcept override;
 
 private:

@@ -332,14 +332,14 @@ void MgeMessageWindow::createBackgroundWithHeader()
 {
 	MAIN_THREAD_GUARD;
 	const auto size = getSize();
-	m_windowBackground = mge::createFrame(FPoint(), size, GraphicItemLayer::WINDOW_LAYER);
+	m_windowBackground = Mge::createFrame(FPoint(), size, GraphicItemLayer::WINDOW_LAYER);
 	addWidget(m_windowBackground);
 
-	auto headerFrame = mge::createFrame(FPoint(), ISize(size.width, HEADER_HEIGHT_PXLS), GraphicItemLayer::WINDOW_LAYER);
+	auto headerFrame = Mge::createFrame(FPoint(), ISize(size.width, HEADER_HEIGHT_PXLS), GraphicItemLayer::WINDOW_LAYER);
 	m_headerFrame = headerFrame;
 	m_windowBackground->addWidget(std::move(headerFrame));
 
-	auto headerTextFrame = mge::createTextFrame(HEADER_TEXT_POSITION_PXLS, ISize(1, 1), m_headerText, HEADER_TEXT_SIZE_PXLS,
+	auto headerTextFrame = Mge::createTextFrame(HEADER_TEXT_POSITION_PXLS, ISize(1, 1), m_headerText, HEADER_TEXT_SIZE_PXLS,
 		GraphicItemLayer::WINDOW_LAYER, m_headerTextColor);
 	m_headerTextFrame = headerTextFrame;
 	m_windowBackground->addWidget(std::move(headerTextFrame));
@@ -349,7 +349,7 @@ void MgeMessageWindow::createLabel(const MgeMessageLabel& label, float y)
 {
 	MAIN_THREAD_GUARD;
 	const ISize labelSize(getSize().width - 2 * MARGIN_PXLS, LABEL_HEIGHT_PXLS);
-	auto labelFrame = mge::createTextFrame(FPoint(static_cast<float>(MARGIN_PXLS), y), labelSize, label.m_text,
+	auto labelFrame = Mge::createTextFrame(FPoint(static_cast<float>(MARGIN_PXLS), y), labelSize, label.m_text,
 		LABEL_TEXT_SIZE_PXLS, GraphicItemLayer::WINDOW_LAYER, m_labelTextColor);
 	m_labels.push_back(labelFrame);
 	m_windowBackground->addWidget(std::move(labelFrame));
@@ -363,8 +363,8 @@ void MgeMessageWindow::createButtonRow(size_t firstIndex, size_t endIndex, float
 	for (size_t i = firstIndex; i < endIndex; ++i)
 	{
 		auto& buttonPart = std::get<MgeMessageButton>(m_parts[i]);
-		auto button = mge::createButton(FPoint(0.f, y), BUTTON_SIZE_PXLS, GraphicItemLayer::WINDOW_LAYER);
-		button->setButtonText(mgeCore::toUTF8(buttonPart.m_text), BUTTON_TEXT_SIZE_PXLS, GuiAlign::MiddleCenter);
+		auto button = Mge::createButton(FPoint(0.f, y), BUTTON_SIZE_PXLS, GraphicItemLayer::WINDOW_LAYER);
+		button->setButtonText(Mge::toUTF8(buttonPart.m_text), BUTTON_TEXT_SIZE_PXLS, GuiAlign::MiddleCenter);
 
 		const size_t buttonIndex = m_buttons.size();
 		button->setOnLMBClick([this, buttonIndex]() { onButtonClick(buttonIndex); });

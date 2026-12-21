@@ -15,13 +15,13 @@ namespace
 	{
 	};
 
-	mge::Actor makeActor(FPoint position)
+	Mge::Actor makeActor(FPoint position)
 	{
 		return std::make_shared<MgeActor>(position);
 	}
 
 	/**creates a child linked both ways (the engine's addChild() alone does not set the parent link)*/
-	mge::Actor makeChild(mge::Actor& parent, FPoint relativePosition)
+	Mge::Actor makeChild(Mge::Actor& parent, FPoint relativePosition)
 	{
 		auto child = makeActor(relativePosition);
 		parent->addChild(child);
@@ -188,7 +188,7 @@ TEST(MgeActor, destroyActorRemovesWholeSubtree)
 	branch.reset();
 	leaf.reset();
 
-	EXPECT_TRUE(mge::destroyActor(root->getChildren().front()));
+	EXPECT_TRUE(Mge::destroyActor(root->getChildren().front()));
 	EXPECT_TRUE(root->getChildren().empty());
 	EXPECT_TRUE(branchObserver.expired());
 	EXPECT_TRUE(leafObserver.expired());
@@ -197,7 +197,7 @@ TEST(MgeActor, destroyActorRemovesWholeSubtree)
 TEST(MgeActor, destroyActorWithoutParentReturnsFalse)
 {
 	auto lonely = makeActor(FPoint());
-	EXPECT_FALSE(mge::destroyActor(lonely));
+	EXPECT_FALSE(Mge::destroyActor(lonely));
 }
 
 // ---------- MgeActor self pointer (enable_shared_from_this) ----------
@@ -264,7 +264,7 @@ TEST(MgeActor, childDoesNotKeepParentAlive)
 TEST(MgeActor, addChildNullIsRejected)
 {
 	auto parent = makeActor(FPoint());
-	mge::Actor child;
+	Mge::Actor child;
 	EXPECT_MGE_ASSERT(parent->addChild(child));
 	EXPECT_TRUE(parent->getChildren().empty());
 }
@@ -343,7 +343,7 @@ TEST(MgeActor, destroyActorRemovesReparentedChildFromNewParentOnly)
 	std::weak_ptr<MgeActor> childObserver = child;
 	child.reset();
 
-	EXPECT_TRUE(mge::destroyActor(newParent->getChildren().front()));
+	EXPECT_TRUE(Mge::destroyActor(newParent->getChildren().front()));
 	EXPECT_TRUE(newParent->getChildren().empty());
 	EXPECT_TRUE(oldParent->getChildren().empty());
 	EXPECT_TRUE(childObserver.expired());
@@ -452,8 +452,8 @@ TEST(MgeActor, failWithLotOfParents)
 		{
 			constexpr int MAX_ACTORS = 500;
 			MgeActor::setActorMaxChild_global(MAX_ACTORS);
-			mge::Actor lastActor = makeActor(FPoint());
-			std::vector<mge::Actor> actors;
+			Mge::Actor lastActor = makeActor(FPoint());
+			std::vector<Mge::Actor> actors;
 			for (int i = 0; i < MAX_ACTORS * 2 + 1; ++i)
 			{
 				auto newActor = makeActor(FPoint());

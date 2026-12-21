@@ -161,7 +161,7 @@ void MgeImage::setTexture(const TextureId& newTextureId)
 
 	bool isValidTexture = !m_sprite.expired();
 	size_t layer = isValidTexture ? getLayer() : (size_t)GraphicItemLayer::DEFAULT_LAYER;
-	int64_t zPosition = isValidTexture ? getZPosition() : mgeCore::getDefaultZPosition();
+	int64_t zPosition = isValidTexture ? getZPosition() : Mge::getDefaultZPosition();
 	int64_t drawGroup = isValidTexture ? getDrawGroup() : 0;
 	FSize currentScale = isValidTexture ? getScale() : FSize(1.0, 1.0);
 	MgeColor currentColor = isValidTexture ? getColor() : MgeColor(255, 255, 255, 255);
@@ -424,14 +424,14 @@ MgeImage MgeImage::loadImageFromDefaultFolder(const std::string& name, size_t la
 	if (!folderExists)
 		return {};
 
-	fs::path path = g_defaultImageFolder / std::filesystem::path(mgeCore::fromUTF8(name));
+	fs::path path = g_defaultImageFolder / std::filesystem::path(Mge::fromUTF8(name));
 	path += generateExtension(imgFileFormat.value_or(MgeImage::ImgType::PNG));
 	return MgeImage(TextureId(path), layer, newPosition);
 }
 
 MgeImage MgeImage::loadImageFromDefaultFolder(const std::wstring& name, size_t layer, const FPoint& newPosition, std::optional<MgeImage::ImgType> imgFileFormat)
 {
-	return loadImageFromDefaultFolder(mgeCore::toUTF8(name), layer, newPosition, imgFileFormat);
+	return loadImageFromDefaultFolder(Mge::toUTF8(name), layer, newPosition, imgFileFormat);
 }
 
 void MgeImage::setDefaultImageFolder(const std::filesystem::path& location)
@@ -443,7 +443,7 @@ void MgeImage::setDefaultImageFolder(const std::filesystem::path& location)
 
 void MgeImage::setDefaultImageFolder(const std::string& location_utf8)
 {
-	setDefaultImageFolder(std::filesystem::path(mgeCore::fromUTF8(location_utf8)));
+	setDefaultImageFolder(std::filesystem::path(Mge::fromUTF8(location_utf8)));
 }
 
 std::wstring MgeImage::getDefaultImageFolder()

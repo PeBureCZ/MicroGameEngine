@@ -76,7 +76,7 @@ private:
 	std::shared_ptr<MgeDefaultComponent> defaultActorData;
 };
 
-namespace mge
+namespace Mge
 {
 	bool destroyActor(std::shared_ptr<MgeActor> actor);
 	using Actor = std::shared_ptr<MgeActor>;

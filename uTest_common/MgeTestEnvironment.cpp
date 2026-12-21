@@ -68,7 +68,7 @@ namespace
 		MgeTestEnvironment()
 		{
 			//static initialization runs on the main thread before gtest_main's main()
-			mgeCore::setThisThreadAsMain();
+			Mge::setThisThreadAsMain();
 #ifdef _DEBUG
 			_CrtSetReportHook2(_CRT_RPTHOOK_INSTALL, assertReportHook);
 #endif

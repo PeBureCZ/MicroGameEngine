@@ -7,7 +7,7 @@
 #include <charconv>
 #include <type_traits>
 
-namespace mgeType
+namespace Mge
 {
 	struct Color_RGBA
 	{
@@ -20,6 +20,20 @@ namespace mgeType
 		constexpr Color_RGBA(unsigned char R, unsigned char G, unsigned char B, unsigned char A = 255)
 			: r(R), g(G), b(B), a(A) {};
 	};
+
+	namespace Color
+	{
+		constexpr Color_RGBA INVISIBLE = Color_RGBA(0, 0, 0, 0);
+		constexpr Color_RGBA DEFAULT_TEXT = Color_RGBA(160, 160, 160);
+		constexpr Color_RGBA DEFAULT_TEXT_EDIT = Color_RGBA(168, 168, 175);
+		constexpr Color_RGBA BLACK = Color_RGBA(0, 0, 0);
+		constexpr Color_RGBA RED = Color_RGBA(255, 0, 0);
+		constexpr Color_RGBA GREEN = Color_RGBA(0, 255, 0);
+		constexpr Color_RGBA BLUE = Color_RGBA(0, 0, 255);
+		constexpr Color_RGBA WHITE = Color_RGBA(255, 255, 255);
+		constexpr Color_RGBA DISABLED_TEXT = Color_RGBA(50, 50, 50, 200);
+		constexpr Color_RGBA DEFAULT_FRAME = Color_RGBA(200, 200, 200);
+	}
 
 	template<typename T>
 	struct Size
@@ -195,39 +209,22 @@ namespace mgeType
 	private:
 		std::vector<Point<T>> points;
 	};
-}
 
-using MgeColor = mgeType::Color_RGBA;
-
-using FPoint = mgeType::Point<float>;
-using IPoint = mgeType::Point<int>;
-using DPoint = mgeType::Point<double>;
-
-using FSize = mgeType::Size<float>;
-using ISize = mgeType::Size<int>;
-using DSize = mgeType::Size<double>;
-
-using FLine = mgeType::Line<float>;
-using DLine = mgeType::Line<double>;
-using ILine = mgeType::Line<int>;
-
-namespace tsmBasic
-{
 	constexpr inline double PI = 3.14159265358979323846;
 
-	[[nodiscard]] inline float getDistance(const FPoint& pointA, const FPoint& pointB)
+	[[nodiscard]] inline float getDistance(const Mge::Point<float>& pointA, const Mge::Point<float>& pointB)
 	{
-		FLine line(pointA, pointB);
+		Mge::Line line(pointA, pointB);
 		return line.length();
 	}
 
-	[[nodiscard]] inline std::string convertFPointToStr(const FPoint& point)
+	[[nodiscard]] inline std::string convertFPointToStr(const Mge::Point<float>& point)
 	{
 		return { std::to_string(point.x) + ":" + std::to_string(point.y)};
 	}
 
 	/**calculate m_rotation from two points in wolrd or relative coordination*/
-	inline float makeRotation(FPoint pointA, FPoint pointB)
+	inline float makeRotation(const Mge::Point<float>& pointA, const Mge::Point<float>& pointB)
 	{
 		float dx = pointB.x - pointA.x;
 		float dy = pointB.y - pointA.y;
@@ -235,7 +232,7 @@ namespace tsmBasic
 		return angleRadians * static_cast<float>(180.0 / PI);
 	}
 
-	[[nodiscard]] inline FPoint getRotatedPointArountPivot(const FPoint& point, const FPoint& pivot, const double angle)
+	[[nodiscard]] inline Mge::Point<float> getRotatedPointArountPivot(const Mge::Point<float>& point, const Mge::Point<float>& pivot, const double angle)
 	{
 		float radian = static_cast<float>(angle * PI / 180.0);
 
@@ -245,13 +242,13 @@ namespace tsmBasic
 	}
 
 	/**from format "floatX:floatY"*/
-	[[nodiscard]] inline std::optional<FPoint> convertStrToFPoint(std::string_view text)
+	[[nodiscard]] inline std::optional<Point<float>> convertStrToFPoint(std::string_view text)
 	{
 		const auto colon = text.find(':');
 		if (colon == std::string_view::npos)
 			return std::nullopt;
 
-		FPoint point;
+		Mge::Point<float> point;
 
 		// Parse X
 		auto result = std::from_chars
@@ -278,3 +275,17 @@ namespace tsmBasic
 		return point;
 	}
 }
+
+using MgeColor = Mge::Color_RGBA;
+
+using FPoint = Mge::Point<float>;
+using IPoint = Mge::Point<int>;
+using DPoint = Mge::Point<double>;
+
+using FSize = Mge::Size<float>;
+using ISize = Mge::Size<int>;
+using DSize = Mge::Size<double>;
+
+using FLine = Mge::Line<float>;
+using DLine = Mge::Line<double>;
+using ILine = Mge::Line<int>;

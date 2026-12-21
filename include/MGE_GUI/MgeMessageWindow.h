@@ -36,7 +36,7 @@ struct MgeMessageButton
 	std::function<void()> m_onClick;
 };
 
-namespace mge
+namespace Mge
 {
 	using MessageWindow = std::shared_ptr<MgeMessageWindow>;
 
@@ -53,7 +53,7 @@ consecutive buttons share one row, every label is its own row; all labels share 
 A click on a button clears all button callbacks, closes the window, then calls the button's m_onClick. Not modal.
 Every align / color setter can be called before or after the window is added to its parent; it applies to all labels / buttons.
 @code
-auto window = mge::createMessageWindow(L"Header",
+auto window = Mge::createMessageWindow(L"Header",
 	MgeMessageLabel{ L"Message line" },
 	MgeMessageButton{ "Yes", [this]() { onYes(); } },
 	MgeMessageButton{ "No", nullptr });
@@ -124,7 +124,7 @@ private:
 	std::vector<std::weak_ptr<MgeButton>> m_buttons; //in the order they were passed
 	std::vector<std::function<void()>> m_onClicks; //same index as m_buttons
 	std::vector<ButtonRow> m_buttonRows;
-	mge::Frame m_windowBackground;
+	Mge::Frame m_windowBackground;
 	GuiAlign m_labelsAlign = GuiAlign::MiddleCenter;
 	GuiAlign m_buttonsAlign = GuiAlign::MiddleCenter;
 	MgeColor m_backgroundColor = DEFAULT_MESSAGE_BACKGROUND_COLOR;

@@ -7,9 +7,9 @@
 #include <functional>
 #include <chrono>
 
-#define MAIN_THREAD_GUARD _ASSERT(mgeCore::mainThreadIsSet() && mgeCore::isMainThread())
+#define MAIN_THREAD_GUARD _ASSERT(Mge::mainThreadIsSet() && Mge::isMainThread())
 
-namespace mgeCore
+namespace Mge
 {
 	/**folder of the running exe (or the exe itself), any length, any characters*/
 	[[nodiscard]] std::filesystem::path getExecutableLocation(bool includeExeName = false);

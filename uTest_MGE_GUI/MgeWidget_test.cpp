@@ -70,7 +70,7 @@ TEST(MgeWidget, secondInitializeIsIgnored)
 
 TEST(MgeWidget, baseWidgetCanBeInitialized)
 {
-	auto widget = mge::createWidget();
+	auto widget = Mge::createWidget();
 	EXPECT_FALSE(widget->isInitialized());
 	widget->initialize();
 	EXPECT_TRUE(widget->isInitialized());
@@ -90,7 +90,7 @@ TEST(MgeWidget, exceptionFromOnInitializeIsCaught)
 
 TEST(MgeWidget, addWidgetLinksParentAndInitializesChild)
 {
-	auto parent = mge::createWidget();
+	auto parent = Mge::createWidget();
 	auto child = makeCountingWidget();
 
 	parent->addWidget(child);
@@ -104,7 +104,7 @@ TEST(MgeWidget, addWidgetLinksParentAndInitializesChild)
 
 TEST(MgeWidget, onInitializeAlreadySeesTheParent)
 {
-	auto parent = mge::createWidget();
+	auto parent = Mge::createWidget();
 	auto child = makeCountingWidget();
 
 	parent->addWidget(child);
@@ -114,7 +114,7 @@ TEST(MgeWidget, onInitializeAlreadySeesTheParent)
 
 TEST(MgeWidget, addWidgetDoesNotReinitializeInitializedChild)
 {
-	auto parent = mge::createWidget();
+	auto parent = Mge::createWidget();
 	auto child = makeCountingWidget();
 	child->initialize();
 
@@ -126,8 +126,8 @@ TEST(MgeWidget, addWidgetDoesNotReinitializeInitializedChild)
 
 TEST(MgeWidget, movingWidgetToAnotherParentDoesNotReinitialize)
 {
-	auto firstParent = mge::createWidget();
-	auto secondParent = mge::createWidget();
+	auto firstParent = Mge::createWidget();
+	auto secondParent = Mge::createWidget();
 	auto child = makeCountingWidget();
 
 	firstParent->addWidget(child);

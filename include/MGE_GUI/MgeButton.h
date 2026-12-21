@@ -23,7 +23,7 @@ enum class ButtonState : int
 
 class MgeButton;
 
-namespace mge
+namespace Mge
 {
 	using Button = std::shared_ptr<MgeButton>;
 	Button createButton(const FPoint& position = FPoint(), const ISize& size = ISize(1, 1), GraphicItemLayer layer = GraphicItemLayer::GUI_LAYER);
@@ -34,7 +34,7 @@ namespace mge
 class MgeButton : public MgeFrame
 {
 public:
-	MgeButton(const FPoint& newPosition, mgeType::Size<int> newSize, GraphicItemLayer layer = GraphicItemLayer::GUI_LAYER);
+	MgeButton(const FPoint& newPosition, Mge::Size<int> newSize, GraphicItemLayer layer = GraphicItemLayer::GUI_LAYER);
 	MgeButton(const FPoint& position, MgeImage&& imgWithDefaultTexture, const TextureId& hovered,
 		const TextureId& active, const TextureId& disabled, const TextureId& activeHovered, GraphicItemLayer layer = GraphicItemLayer::GUI_LAYER);
 
@@ -97,11 +97,11 @@ protected:
 	void applyDrawGroupToGraphics() noexcept override;
 
 private:
-	MgeColor m_defaultTextColor = DEFAULT_TEXT_COLOR;
-	MgeColor m_hoveredTextColor = DEFAULT_TEXT_COLOR;
-	MgeColor m_disabledTextColor = DISABLED_TEXT_COLOR;
-	MgeColor m_activeTextColor = DEFAULT_TEXT_COLOR;
-	MgeColor m_hoveredActiveTextColor = DEFAULT_TEXT_COLOR;
+	MgeColor m_defaultTextColor = Mge::Color::BLACK;
+	MgeColor m_hoveredTextColor = Mge::Color::BLACK;
+	MgeColor m_disabledTextColor = Mge::Color::DISABLED_TEXT;
+	MgeColor m_activeTextColor = Mge::Color::BLACK;
+	MgeColor m_hoveredActiveTextColor = Mge::Color::BLACK;
 
 	MgeColor m_defaultColor = DEFAULT_BUTTON_COLOR;
 	MgeColor m_hoveredColor = MOUSE_OVER_FRAME_COLOR;
@@ -124,7 +124,7 @@ private:
 	void setImageTexture(const TextureId& textureId);
 	[[nodiscard]] const MgeColor& getTextColor() const noexcept;
 
-	void addTextToButton(const std::string& butText, unsigned int characterSize_pxls, GuiAlign align, const MgeColor& col, int64_t zPos = mgeCore::getDefaultZPosition(mgeCore::ZPositionAdditionMode::Text));
+	void addTextToButton(const std::string& butText, unsigned int characterSize_pxls, GuiAlign align, const MgeColor& col, int64_t zPos = Mge::getDefaultZPosition(Mge::ZPositionAdditionMode::Text));
 
 	std::function<void()> onLMBClick = nullptr;
 	std::function<void()> onRMBClick = nullptr;

@@ -147,7 +147,7 @@ public:
     std::vector<std::shared_ptr<Subscription>> getCopyOfEventSystemCallbacks(const EventDataHandler& e)
     {
         MAIN_THREAD_GUARD;
-        if (!mgeCore::isMainThread()) // Cannot copy EventSystemCallbacks from a worker thread because the GUI element could be destroyed during the EventSystemCallback.
+        if (!Mge::isMainThread()) // Cannot copy EventSystemCallbacks from a worker thread because the GUI element could be destroyed during the EventSystemCallback.
             return {};
 
         std::lock_guard lock(m_subscriptionMutex);
@@ -160,7 +160,7 @@ public:
     void publishEvent(const EventDataHandler& e)
     {
         MAIN_THREAD_GUARD;
-        if (!mgeCore::isMainThread()) // Cannot use EventSystemCallbacks from a worker thread because the GUI element could be destroyed during the EventSystemCallback.
+        if (!Mge::isMainThread()) // Cannot use EventSystemCallbacks from a worker thread because the GUI element could be destroyed during the EventSystemCallback.
             return;
 
         auto EventSystemCallbacks = getCopyOfEventSystemCallbacks(e);
@@ -195,7 +195,7 @@ public:
 
     void removeInvalidCallbacks()
     {
-        _ASSERT(!mgeCore::isMainThread());
+        _ASSERT(!Mge::isMainThread());
         std::lock_guard lock(m_subscriptionMutex);
         for (auto it = m_subscriptions.begin(); it != m_subscriptions.end(); )
         {
@@ -251,7 +251,7 @@ private:
     
     void eventSystemGarbageCollector()
     {
-        _ASSERT(!mgeCore::isMainThread());
+        _ASSERT(!Mge::isMainThread());
 
         std::unique_lock lock(m_waitMutex);
 

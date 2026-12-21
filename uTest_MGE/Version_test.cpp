@@ -28,18 +28,18 @@ namespace
 
 TEST(Version, isSemanticVersion)
 {
-	const auto parts = parseVersion(mgeVersion::VERSION);
-	ASSERT_EQ(parts.size(), 3u) << "version: " << mgeVersion::VERSION;
+	const auto parts = parseVersion(Mge::VERSION);
+	ASSERT_EQ(parts.size(), 3u) << "version: " << Mge::VERSION;
 	for (const int part : parts)
 		EXPECT_GE(part, 0);
 }
 
 TEST(Version, narrowAndWideVersionsMatch)
 {
-	const std::string narrow = mgeVersion::getVersion();
-	const std::wstring wide = mgeVersion::getVersionW();
-	EXPECT_EQ(narrow, std::string(mgeVersion::VERSION));
-	EXPECT_EQ(wide, std::wstring(mgeVersion::VERSION_W));
+	const std::string narrow = Mge::getVersion();
+	const std::wstring wide = Mge::getVersionW();
+	EXPECT_EQ(narrow, std::string(Mge::VERSION));
+	EXPECT_EQ(wide, std::wstring(Mge::VERSION_W));
 	EXPECT_EQ(std::wstring(narrow.begin(), narrow.end()), wide); //ASCII only
 }
 

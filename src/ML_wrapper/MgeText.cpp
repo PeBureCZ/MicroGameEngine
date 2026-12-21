@@ -22,7 +22,7 @@ MgeText::MgeText(std::string newText, unsigned int characterSize_pxls, const FPo
 	if (firstTimeOpen)
 	{
 		//std::filesystem::path end to end: a std::string path would be read as ANSI
-		const std::filesystem::path fontPath = mgeCore::getExecutableLocation() / L"Fonts" / L"NotoSerifGeorgian-Regular.ttf";
+		const std::filesystem::path fontPath = Mge::getExecutableLocation() / L"Fonts" / L"NotoSerifGeorgian-Regular.ttf";
 		if (!font.openFromFile(fontPath))
 		{
 			_ASSERT(false); //font loading failed
@@ -31,7 +31,7 @@ MgeText::MgeText(std::string newText, unsigned int characterSize_pxls, const FPo
 		firstTimeOpen = false;
 	}
 
-	auto newMgeText = std::make_shared<MgeLayerObject>(MgeLayerObject{ mgeCore::getDefaultZPosition(mgeCore::ZPositionAdditionMode::Text),
+	auto newMgeText = std::make_shared<MgeLayerObject>(MgeLayerObject{ Mge::getDefaultZPosition(Mge::ZPositionAdditionMode::Text),
 		layer, sf::Text{font, sf::String::fromUtf8(newText.begin(), newText.end()), characterSize_pxls} });
 	m_text = newMgeText;
 	auto& sfText = std::get<sf::Text>(newMgeText->data);
@@ -152,7 +152,7 @@ void MgeText::setText(const std::string& newText)
 
 void MgeText::setText(const std::wstring& newText)
 {
-	std::string utf8Text = mgeCore::toUTF8(newText);
+	std::string utf8Text = Mge::toUTF8(newText);
 	setText(utf8Text);
 }
 
@@ -186,7 +186,7 @@ void MgeText::appendText(const std::string& newText)
 
 void MgeText::appendText(const std::wstring& newText)
 {
-	appendText(mgeCore::toUTF8(newText));
+	appendText(Mge::toUTF8(newText));
 }
 
 void MgeText::removeLastCharacter()
@@ -353,7 +353,7 @@ IPoint MgeText::getAbsolutePosition()
 	return IPoint();
 }
 
-mgeType::Size<int> MgeText::getTextSize() const noexcept
+Mge::Size<int> MgeText::getTextSize() const noexcept
 {
 	try
 	{
@@ -364,7 +364,7 @@ mgeType::Size<int> MgeText::getTextSize() const noexcept
 				auto& sfText = std::get<sf::Text>(text->data);
 				//size of the drawn glyphs; matches the origin set by normalizeTextOrigin (top-left of the glyphs)
 				const auto bounds = sfText.getLocalBounds();
-				return mgeType::Size<int>(static_cast<int>(std::lround(bounds.size.x)), static_cast<int>(std::lround(bounds.size.y)));
+				return Mge::Size<int>(static_cast<int>(std::lround(bounds.size.x)), static_cast<int>(std::lround(bounds.size.y)));
 			}
 		}
 	}
@@ -372,7 +372,7 @@ mgeType::Size<int> MgeText::getTextSize() const noexcept
 	{}
 
 	_ASSERT(false);
-	return mgeType::Size<int>(0, 0);
+	return Mge::Size<int>(0, 0);
 }
 
 std::shared_ptr<MgeLayerObject> MgeText::getTextObject() const noexcept

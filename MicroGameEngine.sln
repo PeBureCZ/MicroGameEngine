@@ -27,6 +27,14 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "uTest_ML_wrapper", "uTest_M
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "uTest_MGE", "uTest_MGE\uTest_MGE.vcxproj", "{98C27A21-1CBC-4CEE-B779-35F4F2B7192B}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MGE_Hello_world", "MgeHelloApp\MGE_Hello_world.vcxproj", "{07CC50DB-B558-4BC2-B6C1-ABB1D41A4CE2}"
+	ProjectSection(ProjectDependencies) = postProject
+		{2E95B73E-55C6-4002-8EDB-4B7D733EE9C0} = {2E95B73E-55C6-4002-8EDB-4B7D733EE9C0}
+		{320F40F8-547F-45AF-9A4F-DA40C6EEFB7B} = {320F40F8-547F-45AF-9A4F-DA40C6EEFB7B}
+		{5F819EED-A414-41A4-AAA6-09D2E0C7A789} = {5F819EED-A414-41A4-AAA6-09D2E0C7A789}
+		{D8B8283E-AA69-44FC-84D4-D974C6BB67E6} = {D8B8283E-AA69-44FC-84D4-D974C6BB67E6}
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -65,6 +73,10 @@ Global
 		{98C27A21-1CBC-4CEE-B779-35F4F2B7192B}.Debug|x64.Build.0 = Debug|x64
 		{98C27A21-1CBC-4CEE-B779-35F4F2B7192B}.Release|x64.ActiveCfg = Release|x64
 		{98C27A21-1CBC-4CEE-B779-35F4F2B7192B}.Release|x64.Build.0 = Release|x64
+		{07CC50DB-B558-4BC2-B6C1-ABB1D41A4CE2}.Debug|x64.ActiveCfg = Debug|x64
+		{07CC50DB-B558-4BC2-B6C1-ABB1D41A4CE2}.Debug|x64.Build.0 = Debug|x64
+		{07CC50DB-B558-4BC2-B6C1-ABB1D41A4CE2}.Release|x64.ActiveCfg = Release|x64
+		{07CC50DB-B558-4BC2-B6C1-ABB1D41A4CE2}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

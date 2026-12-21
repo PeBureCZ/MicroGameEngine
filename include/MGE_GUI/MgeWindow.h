@@ -21,15 +21,15 @@ class MgeWindow;
 class MgeButton;
 
 
-namespace mge
+namespace Mge
 {
 	using Button = std::shared_ptr<MgeButton>;
 
 	using Window = std::shared_ptr<MgeWindow>;
 	Window createEmptyWindow(const FPoint& newPosition = FPoint(), const ISize& size = ISize(1, 1),
-		GraphicItemLayer layer = GraphicItemLayer::WINDOW_LAYER, MgeColor color = DEFAULT_FRAME_COLOR);
+		GraphicItemLayer layer = GraphicItemLayer::WINDOW_LAYER, MgeColor color = Mge::Color::DEFAULT_FRAME);
 
-	Window createCustomWindow(Widget&& content, std::vector<Trigger<int>>&& snapCollision, mge::Button closeButton = nullptr, const FPoint& newPosition = FPoint(),
+	Window createCustomWindow(Widget&& content, std::vector<Trigger<int>>&& snapCollision, Mge::Button closeButton = nullptr, const FPoint& newPosition = FPoint(),
 		GraphicItemLayer layer = GraphicItemLayer::WINDOW_LAYER);
 }
 
@@ -37,13 +37,13 @@ class MgeWindow : public MgeFrame
 {
 public:
 	MgeWindow(const FPoint& newPosition, const ISize& size, GraphicItemLayer layer = GraphicItemLayer::WINDOW_LAYER,
-		MgeColor color = DEFAULT_FRAME_COLOR);
+		MgeColor color = Mge::Color::DEFAULT_FRAME);
 
 	void moveWindowContent(std::shared_ptr<MgeSizer>&& sizerWithContent);
 	void closeWindow();
 	
 	void setCloseButton(std::shared_ptr<MgeButton> closeButton) noexcept;
-	[[nodiscard]] mge::Button getCloseButton();
+	[[nodiscard]] Mge::Button getCloseButton();
 
 	/**window (with all its content) is drawn and hit-tested above all other windows in the same layer*/
 	void bringToFront() noexcept;

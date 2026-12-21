@@ -50,7 +50,7 @@ namespace ShapeInterpreter
         };
     }
 
-    static void appendRectangleToVertices(const mgeShape::Rectangle<float>& rectanglesFloat, const MgeColor& mgeColor, sf::VertexArray& batch)
+    static void appendRectangleToVertices(const Mge::Rectangle<float>& rectanglesFloat, const MgeColor& mgeColor, sf::VertexArray& batch)
     {
         sf::Vector2f pos{ rectanglesFloat.getPosition().x, rectanglesFloat.getPosition().y };
         sf::Vector2f size{ rectanglesFloat.getSize().width, rectanglesFloat.getSize().height };
@@ -98,7 +98,7 @@ MgeDrawable::MgeDrawable(size_t layer)
     MAIN_THREAD_GUARD;
     MlVerticesObject vertices;
     vertices.m_batch.setPrimitiveType(sf::PrimitiveType::Triangles);
-    auto newDrawable = std::make_shared<MgeLayerObject>(MgeLayerObject{ mgeCore::getDefaultZPosition(), layer, std::move(vertices)});
+    auto newDrawable = std::make_shared<MgeLayerObject>(MgeLayerObject{ Mge::getDefaultZPosition(), layer, std::move(vertices)});
     ML_wrapper::getGlobalMlWrapper()->addMgeLayerObject(newDrawable);
     m_vertices = newDrawable;
 }
@@ -107,14 +107,14 @@ MgeDrawable::MgeDrawable(const FSize& size, const FPoint& absolutePositionOffset
 {
     MAIN_THREAD_GUARD;
     sf::VertexArray convertedShapes;
-    mgeShape::Rectangle<float> rectangle = { absolutePositionOffset, size, rotation };
+    Mge::Rectangle<float> rectangle = { absolutePositionOffset, size, rotation };
     ShapeInterpreter::appendRectangleToVertices(rectangle, color,  convertedShapes);
     m_alpha = color.a;
     MlVerticesObject vertices;
     vertices.m_batch.setPrimitiveType(sf::PrimitiveType::Triangles);
     vertices.m_batch = convertedShapes;
 
-    auto newDrawable = std::make_shared<MgeLayerObject>(MgeLayerObject{ mgeCore::getDefaultZPosition(), layer, std::move(vertices) });
+    auto newDrawable = std::make_shared<MgeLayerObject>(MgeLayerObject{ Mge::getDefaultZPosition(), layer, std::move(vertices) });
     ML_wrapper::getGlobalMlWrapper()->addMgeLayerObject(newDrawable);
     m_vertices = newDrawable;
 

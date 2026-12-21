@@ -124,7 +124,7 @@ TEST(MlCurve, curvedLinePositionsFollowArcLength)
 	const float step = curve.getLength() / 10.f;
 	for (int i = 1; i <= 10; ++i)
 	{
-		const float chord = tsmBasic::getDistance(curve.getPositionAt(step * (i - 1)), curve.getPositionAt((std::min)(step * i, curve.getLength())));
+		const float chord = Mge::getDistance(curve.getPositionAt(step * (i - 1)), curve.getPositionAt((std::min)(step * i, curve.getLength())));
 		EXPECT_NEAR(chord, step, step * 0.05f) << "step " << i;
 	}
 }

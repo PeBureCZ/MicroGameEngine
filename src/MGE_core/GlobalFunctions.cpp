@@ -13,7 +13,7 @@ static std::thread::id mainThreadId;
 constexpr int64_t DEFAULT_Z_POSITION = 1024;
 static std::atomic<int64_t> defaultZPosition = DEFAULT_Z_POSITION;
 
-namespace mgeCore
+namespace Mge
 {
 	[[nodiscard]] std::filesystem::path getExecutableLocation(bool includeExeName)
 	{

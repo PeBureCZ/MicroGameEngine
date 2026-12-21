@@ -10,7 +10,7 @@ namespace
 	class MgeButton_mock : public MgeButton
 	{
 	public:
-		MgeButton_mock(const FPoint& newPosition, mgeType::Size<int> newSize, GraphicItemLayer layer = GraphicItemLayer::GUI_LAYER)
+		MgeButton_mock(const FPoint& newPosition, Mge::Size<int> newSize, GraphicItemLayer layer = GraphicItemLayer::GUI_LAYER)
 			: MgeButton(newPosition, newSize, layer)
 		{
 
@@ -29,13 +29,13 @@ TEST(MgeButton_mock, basicButtonTextTest)
 	EXPECT_EQ(button->getButtonText(), "Test");
 
 	button->setButtonText(L"ěščřžýáíé你好世界");
-	EXPECT_EQ(mgeCore::fromUTF8(button->getButtonText()), L"ěščřžýáíé你好世界");
+	EXPECT_EQ(Mge::fromUTF8(button->getButtonText()), L"ěščřžýáíé你好世界");
 
 	button->editButtonText(L"你好世界");
-	EXPECT_EQ(mgeCore::fromUTF8(button->getButtonText()), L"你好世界");
+	EXPECT_EQ(Mge::fromUTF8(button->getButtonText()), L"你好世界");
 
 	button->editButtonText(L"ěščřžýáíé你好世界", -1, GuiAlign::BottomCenter);
-	EXPECT_EQ(mgeCore::fromUTF8(button->getButtonText()), L"ěščřžýáíé你好世界");
+	EXPECT_EQ(Mge::fromUTF8(button->getButtonText()), L"ěščřžýáíé你好世界");
 	EXPECT_EQ(button->getButtonTextObject().getAlign(), GuiAlign::BottomCenter);
 }
 

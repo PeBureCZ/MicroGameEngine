@@ -8,12 +8,12 @@ MgeRollMenu::MgeRollMenu(const FPoint& newPosition, ISize newSize, std::string_v
 	m_mainButtonText = text;
 }
 
-mge::Button MgeRollMenu::addRollButton(const std::string& butText, VoidCallback onLMBClickFunc, VoidCallback onRMBClickFunc)
+Mge::Button MgeRollMenu::addRollButton(const std::string& butText, VoidCallback onLMBClickFunc, VoidCallback onRMBClickFunc)
 {
 	getMainButton(); //generate main but if not exist
 
 	size_t relativeYpos_pxls = getSize().height * (m_rollButtons.size() + 1);
-	auto newButton = mge::createButton(FPoint(0.f, (float)relativeYpos_pxls), getSize());
+	auto newButton = Mge::createButton(FPoint(0.f, (float)relativeYpos_pxls), getSize());
 	newButton->setOnLMBClick(std::move(onLMBClickFunc));
 	newButton->setOnRMBClick(std::move(onRMBClickFunc));
 	newButton->setOnCursorOver(nullptr, [this]() noexcept { onMenuItemCursorLeave(); }); //auto close
@@ -25,15 +25,15 @@ mge::Button MgeRollMenu::addRollButton(const std::string& butText, VoidCallback 
 	return newButton;
 }
 
-mge::Button MgeRollMenu::getMainButton()
+Mge::Button MgeRollMenu::getMainButton()
 {
 	if (!m_mainButton)
 	{
-		m_mainButton = mge::createButton(FPoint(0.f, 0.f), getSize());
-		m_mainButton->setColor(DEFAULT_FRAME_COLOR);
+		m_mainButton = Mge::createButton(FPoint(0.f, 0.f), getSize());
+		m_mainButton->setColor(Mge::Color::DEFAULT_FRAME);
 		m_mainButton->setHoveredColor(MOUSE_OVER_FRAME_COLOR);
-		m_mainButton->setButtonTextColors(DEFAULT_TEXT_COLOR, DEFAULT_TEXT_COLOR, DISABLED_TEXT_COLOR,
-			DEFAULT_TEXT_COLOR, DEFAULT_TEXT_COLOR);
+		m_mainButton->setButtonTextColors(Mge::Color::BLACK, Mge::Color::BLACK, Mge::Color::DISABLED_TEXT,
+			Mge::Color::BLACK, Mge::Color::BLACK);
 		m_mainButton->setOnLMBClick([this]() { onRollMenuLMBClick(); });
 		m_mainButton->setOnCursorOver(
 			[this]() noexcept { onCursorEnterCall(); },     //auto open - if it is set
@@ -150,9 +150,9 @@ bool MgeRollMenu::isCursorOverMenu() const noexcept
 
 MgeRollMenu::~MgeRollMenu()
 {
-	for (mge::Actor& child : editChildren())
+	for (Mge::Actor& child : editChildren())
 	{
-		if (mge::Button button = std::dynamic_pointer_cast<MgeButton>(child))
+		if (Mge::Button button = std::dynamic_pointer_cast<MgeButton>(child))
 		{ //remove all callbacks to avoid calling functions from this class
 			button->setOnLMBClick(nullptr);
 			button->setOnRMBClick(nullptr);

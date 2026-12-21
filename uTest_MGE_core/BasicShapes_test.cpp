@@ -13,7 +13,7 @@ namespace
 
 TEST(Rectangle, defaultIsEmptyBox)
 {
-	const mgeShape::Rectangle<float> rect;
+	const Mge::Rectangle<float> rect;
 	EXPECT_EQ(rect.getType(), SHAPE_TYPE::box);
 	EXPECT_EQ(rect.getPosition(), FPoint());
 	EXPECT_EQ(rect.getSize(), FSize());
@@ -22,7 +22,7 @@ TEST(Rectangle, defaultIsEmptyBox)
 
 TEST(Rectangle, storesPositionSizeAndRotation)
 {
-	mgeShape::Rectangle<float> rect(FPoint(1.f, 2.f), FSize(30.f, 40.f), 15.f);
+	Mge::Rectangle<float> rect(FPoint(1.f, 2.f), FSize(30.f, 40.f), 15.f);
 	EXPECT_EQ(rect.getPosition(), FPoint(1.f, 2.f));
 	EXPECT_EQ(rect.getSize(), FSize(30.f, 40.f));
 	EXPECT_EQ(rect.getRotation(), 15.f);
@@ -37,20 +37,20 @@ TEST(Rectangle, storesPositionSizeAndRotation)
 
 TEST(Rectangle, centerWithoutRotation)
 {
-	const mgeShape::Rectangle<float> rect(FPoint(10.f, 20.f), FSize(40.f, 60.f));
+	const Mge::Rectangle<float> rect(FPoint(10.f, 20.f), FSize(40.f, 60.f));
 	EXPECT_EQ(rect.getCenter(), FPoint(30.f, 50.f));
 }
 
 TEST(Rectangle, centerRotatesAroundTopLeft)
 {
 	//m_rotation pivot is the top-left corner (position)
-	const mgeShape::Rectangle<float> rect(FPoint(0.f, 0.f), FSize(20.f, 10.f), 90.f);
+	const Mge::Rectangle<float> rect(FPoint(0.f, 0.f), FSize(20.f, 10.f), 90.f);
 	expectNear(rect.getCenter(), FPoint(-5.f, 10.f));
 }
 
 TEST(Circle, storesPositionAndRadius)
 {
-	const mgeShape::Circle<float> circle(FPoint(3.f, 4.f), 12.f);
+	const Mge::Circle<float> circle(FPoint(3.f, 4.f), 12.f);
 	EXPECT_EQ(circle.getType(), SHAPE_TYPE::circle);
 	EXPECT_EQ(circle.getPosition(), FPoint(3.f, 4.f));
 	EXPECT_EQ(circle.getRadius(), 12.f);

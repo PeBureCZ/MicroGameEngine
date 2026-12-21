@@ -19,15 +19,15 @@ namespace
 		return index - start;
 	}
 
-	[[nodiscard]] std::wstring_view getSeparators(mgeCore::DecimalSeparator separator) noexcept
+	[[nodiscard]] std::wstring_view getSeparators(Mge::DecimalSeparator separator) noexcept
 	{
 		switch (separator)
 		{
-		case mgeCore::DecimalSeparator::Dot:
+		case Mge::DecimalSeparator::Dot:
 			return L".";
-		case mgeCore::DecimalSeparator::Comma:
+		case Mge::DecimalSeparator::Comma:
 			return L",";
-		case mgeCore::DecimalSeparator::DotAndComma:
+		case Mge::DecimalSeparator::DotAndComma:
 			return L".,";
 		default:
 			_ASSERT(false); //unknown separator
@@ -75,7 +75,7 @@ namespace
 	}
 }
 
-namespace mge::inputRules
+namespace Mge::inputRules
 {
 	TextInputRule allowChars(std::wstring_view characters)
 	{
@@ -84,7 +84,7 @@ namespace mge::inputRules
 
 	TextInputRule allowChars(std::string_view characters_utf8)
 	{
-		return allowChars(mgeCore::fromUTF8(std::string(characters_utf8)));
+		return allowChars(Mge::fromUTF8(std::string(characters_utf8)));
 	}
 
 	TextInputRule denyChars(std::wstring_view characters)
@@ -94,7 +94,7 @@ namespace mge::inputRules
 
 	TextInputRule denyChars(std::string_view characters_utf8)
 	{
-		return denyChars(mgeCore::fromUTF8(std::string(characters_utf8)));
+		return denyChars(Mge::fromUTF8(std::string(characters_utf8)));
 	}
 
 	TextInputRule charRange(wchar_t first, wchar_t last)

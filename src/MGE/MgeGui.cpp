@@ -36,7 +36,7 @@ void MgeGui::TickScreen(MgeScreen& screen, double delta)
 
 void MgeGui::tickScreenChildren(const MgeScreen& screen)
 {
-    const mge::Widget lastBlockWidget = m_actualBlockWidget.m_widget;
+    const Mge::Widget lastBlockWidget = m_actualBlockWidget.m_widget;
     m_actualBlockWidget.reset();
     if (!m_focusedWidget.expired())
     {
@@ -178,10 +178,10 @@ bool MgeGui::isCursorBlockedByGui() const noexcept
     return (m_actualBlockWidget.m_widget.use_count() != 0);
 }
 
-void MgeGui::setFocusedWidget(const mge::Widget& widget)
+void MgeGui::setFocusedWidget(const Mge::Widget& widget)
 {
-    const mge::Widget newFocus = (widget && widget->getIsFocusable() && widget->getIsVisible()) ? widget : nullptr;
-    const mge::Widget oldFocus = m_focusedWidget.lock();
+    const Mge::Widget newFocus = (widget && widget->getIsFocusable() && widget->getIsVisible()) ? widget : nullptr;
+    const Mge::Widget oldFocus = m_focusedWidget.lock();
     if (oldFocus == newFocus)
         return; //no change -> no double onFocusGet / double bindings
 
@@ -192,7 +192,7 @@ void MgeGui::setFocusedWidget(const mge::Widget& widget)
         newFocus->onFocusGet();
 }
 
-void MgeGui::releaseFocus(const mge::Widget& widget)
+void MgeGui::releaseFocus(const Mge::Widget& widget)
 {
     auto actualWidget = m_focusedWidget.lock();
     if (actualWidget && widget == actualWidget)
@@ -202,12 +202,12 @@ void MgeGui::releaseFocus(const mge::Widget& widget)
     }
 }
 
-mge::Widget MgeGui::getFocusedWidget() const noexcept
+Mge::Widget MgeGui::getFocusedWidget() const noexcept
 {
     return m_focusedWidget.lock();
 }
 
-void MgeGui::bringWindowToFront(const mge::Widget& widget) noexcept
+void MgeGui::bringWindowToFront(const Mge::Widget& widget) noexcept
 {
     try
     {

@@ -14,7 +14,7 @@ namespace
 	}
 }
 
-namespace mgeCore
+namespace Mge
 {
 	bool setWindowIconFromResource(void* windowHandle, const wchar_t* resourceName)
 	{

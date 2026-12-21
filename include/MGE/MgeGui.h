@@ -46,19 +46,19 @@ public:
 	void sendRmbEventToGui(const IPoint& clickPos, bool clicked);
 	[[nodiscard]] bool isCursorBlockedByGui() const noexcept;
 
-	void setFocusedWidget(const mge::Widget& widget);   // nullptr = clear
-	void releaseFocus(const mge::Widget& widget);       // clears only if widget is focused
-	[[nodiscard]] mge::Widget getFocusedWidget() const noexcept;
+	void setFocusedWidget(const Mge::Widget& widget);   // nullptr = clear
+	void releaseFocus(const Mge::Widget& widget);       // clears only if widget is focused
+	[[nodiscard]] Mge::Widget getFocusedWidget() const noexcept;
 
 private:
 	std::shared_ptr<ML_wrapper::MlWrapper> sharedMlWrapper;
-	std::vector<mge::Widget> guiWidgets;
+	std::vector<Mge::Widget> guiWidgets;
 	std::weak_ptr<MgeWidget> m_focusedWidget;
 	std::weak_ptr<MgeWindow> m_activeWindow; // todo: not implemented yet
 
 	struct ActualBlockWidget
 	{
-		mge::Widget m_widget;
+		Mge::Widget m_widget;
 		int64_t m_zPosition = (std::numeric_limits<int64_t>::min)();
 		int64_t m_drawGroup = (std::numeric_limits<int64_t>::min)();
 		size_t m_layer = 0;
@@ -84,6 +84,6 @@ private:
 	void tickWidgets(const std::vector<std::shared_ptr<MgeActor>>& widgets);
 	[[nodiscard]] bool checkWidgetBlocking(const MgeFrame& frame) const noexcept;
 	//raises the MgeWindow containing the widget (or the widget itself if it is a window)
-	static void bringWindowToFront(const mge::Widget& widget) noexcept;
+	static void bringWindowToFront(const Mge::Widget& widget) noexcept;
 };
 

@@ -80,7 +80,7 @@ void MgeActor::addChild(std::shared_ptr<MgeActor> child, std::optional<size_t> t
 
 	try
 	{
-		mge::Actor recursionCheck = self;
+		Mge::Actor recursionCheck = self;
 		size_t counter = 0;
 		while (auto nextParent = recursionCheck->getParent())
 		{
@@ -206,7 +206,7 @@ void MgeActor::createMgeDefaultComponent()
 	defaultActorData = std::make_shared<MgeDefaultComponent>();
 }
 
-namespace mge
+namespace Mge
 {
 	bool destroyActor(std::shared_ptr<MgeActor> actor)
 	{
@@ -219,7 +219,7 @@ namespace mge
 		size_t counter = actor->editChildren().size() + g_maxChildCount + 1; //to eliminate infinite recursion in case of a any kind of bug
 		while (actor->editChildren().size() != 0 && --counter > 0)
 		{
-			mge::Actor child = actor->editChildren().front();
+			Mge::Actor child = actor->editChildren().front();
 			_ASSERT(child);
 			if (child)
 				destroyActor(std::move(child));

@@ -14,33 +14,29 @@
 
 class MgeText;
 class MgeTextFrame;
-
-constexpr MgeColor INVISIBLE_COLOR = MgeColor(0, 0, 0, 0);
-constexpr MgeColor DEFAULT_TEXT_FRAME_COLOR = MgeColor(160, 160, 160);
-constexpr MgeColor DEFAULT_TEXT_FRAME_COLOR_UNDER_EDIT = MgeColor(168, 168, 175);
 constexpr unsigned int DEFAULT_TEXT_SIZE_PXLS = 12;
 
-namespace mge
+namespace Mge
 {
 	using TextFrame = std::shared_ptr<MgeTextFrame>;
-	TextFrame createTextFrame(const FPoint& newPosition = FPoint(0.f, 0.f), const ISize& size = ISize(1, 1), std::string text = "",
+	TextFrame createTextFrame(const FPoint& newPosition = FPoint(0.f, 0.f), const ISize& size = ISize(140, 60), std::string text = "",
 		unsigned int characterSize_pxls = DEFAULT_TEXT_SIZE_PXLS, GraphicItemLayer layer = GraphicItemLayer::GUI_LAYER,
-		const MgeColor& textColor = MgeColor(), const MgeColor& color = INVISIBLE_COLOR);
+		const MgeColor& textColor = MgeColor(), const MgeColor& color = Mge::Color::INVISIBLE);
 
-	TextFrame createTextFrame(const FPoint& newPosition = FPoint(0.f, 0.f), const ISize& size = ISize(1, 1), const std::wstring& text = L"",
+	TextFrame createTextFrame(const FPoint& newPosition = FPoint(0.f, 0.f), const ISize& size = ISize(140, 60), const std::wstring& text = L"",
 		unsigned int characterSize_pxls = DEFAULT_TEXT_SIZE_PXLS, GraphicItemLayer layer = GraphicItemLayer::GUI_LAYER,
-		const MgeColor& textColor = MgeColor(), const MgeColor& color = INVISIBLE_COLOR);
+		const MgeColor& textColor = MgeColor(), const MgeColor& color = Mge::Color::INVISIBLE);
 
 	TextFrame createEditableTextFrame(const FPoint& position = FPoint(0.f, 0.f), const ISize& size = ISize(250, 20), const std::wstring& text = L"",
 		unsigned int characterSize_pxls = DEFAULT_TEXT_SIZE_PXLS, GraphicItemLayer layer = GraphicItemLayer::GUI_LAYER,
-		const MgeColor& textColor = MgeColor(), const MgeColor& color = DEFAULT_TEXT_FRAME_COLOR);
+		const MgeColor& textColor = MgeColor(), const MgeColor& color = Mge::Color::DEFAULT_TEXT);
 }
 
 class MgeTextFrame : public MgeFrame
 {
 public:
 	MgeTextFrame(const FPoint& newPosition = FPoint(0.f,0.f), const ISize& size = ISize(1,1), std::string text = "", unsigned int characterSize_pxls = 30,
-		GraphicItemLayer layer = GraphicItemLayer::GUI_LAYER, MgeColor textColor = MgeColor(), MgeColor frameColor = INVISIBLE_COLOR, bool editable = false);
+		GraphicItemLayer layer = GraphicItemLayer::GUI_LAYER, MgeColor textColor = MgeColor(), MgeColor frameColor = Mge::Color::INVISIBLE, bool editable = false);
 
 	[[nodiscard]] unsigned int getDefaultNewTextSize() const noexcept;
 	void setDefaultNewTextSize(unsigned int height_pxls) noexcept;
@@ -75,7 +71,7 @@ public:
 	@note A typed character is accepted only if every added rule accepts it. Without rules everything is accepted.
 	@note Only typed characters are filtered. addTextLine(), appendTextToLine(), Enter (new line) and Backspace are not validated.
 	@note While at least one rule is set, characters above U+FFFF (surrogate pairs) are rejected.
-	@see TextInputRule, mge::inputRules*/
+	@see TextInputRule, Mge::inputRules*/
 	void addInputRule(TextInputRule newRule) noexcept;
 	void clearInputRules() noexcept;
 
@@ -103,9 +99,9 @@ private:
 	int m_rightPadding = 0;
 	bool m_isUnderEdit = false;
 	bool m_defaultFrameColoring = true;
-	MgeColor m_underEditColor = DEFAULT_TEXT_FRAME_COLOR_UNDER_EDIT;
-	MgeColor m_nonEditColor = DEFAULT_TEXT_FRAME_COLOR;
-	MgeColor m_defaultTextColor = DEFAULT_TEXT_COLOR;
+	MgeColor m_underEditColor = Mge::Color::DEFAULT_TEXT_EDIT;
+	MgeColor m_nonEditColor = Mge::Color::DEFAULT_TEXT;
+	MgeColor m_defaultTextColor = Mge::Color::BLACK;
 	GuiAlign usedAlign = GuiAlign::TopLeft;
 	std::deque<MgeText> m_frameTexts;
 	std::vector<TextInputRule> m_inputRules;

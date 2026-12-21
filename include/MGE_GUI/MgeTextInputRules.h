@@ -14,19 +14,19 @@ constexpr size_t UNLIMITED_DIGITS = (std::numeric_limits<size_t>::max)(); //pare
 @return true = the character is accepted
 @note A rule only filters input - it never changes, formats or colors the text.
 @note A rule must not throw.
-@see MgeTextFrame::addInputRule(), mge::inputRules*/
+@see MgeTextFrame::addInputRule(), Mge::inputRules*/
 using TextInputRule = std::function<bool(wchar_t newChar, std::wstring_view candidateText)>;
 
 struct NumberRuleSettings
 {
-	mgeCore::DecimalSeparator m_separator = mgeCore::DecimalSeparator::DotAndComma;
+	Mge::DecimalSeparator m_separator = Mge::DecimalSeparator::DotAndComma;
 	size_t m_maxDecimals = UNLIMITED_DIGITS;      //0 = integers only
 	size_t m_maxIntegerDigits = UNLIMITED_DIGITS; //digits before the separator, must be > 0
 	bool m_allowNegative = true;
 };
 
 /**Ready-made rules for MgeTextFrame::addInputRule(). App-specific rules are plain lambdas with the TextInputRule signature.*/
-namespace mge::inputRules
+namespace Mge::inputRules
 {
 	/**only listed characters pass, e.g. allowChars(L"+-*")*/
 	[[nodiscard]] TextInputRule allowChars(std::wstring_view characters);
@@ -48,7 +48,7 @@ namespace mge::inputRules
 	Format: [-]digits[separator digits], e.g. "-", "-12", "12,", "12.50". Leading zeros are allowed.
 	@note The separator needs a digit before it ("-." and "." are rejected).
 	@note If the line already contains invalid text (e.g. set by code), no typed character is accepted.
-	@note The text is not normalized: "12," stays "12," - parse it with mgeCore::fromStringToDouble().*/
+	@note The text is not normalized: "12," stays "12," - parse it with Mge::fromStringToDouble().*/
 	[[nodiscard]] TextInputRule number(const NumberRuleSettings& settings = NumberRuleSettings());
 
 	/**the character passes if at least one of the rules accepts it, e.g. anyOf({ charRange(L'a', L'z'), allowChars(L"_") })*/

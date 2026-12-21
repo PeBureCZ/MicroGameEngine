@@ -73,7 +73,7 @@ namespace ML_wrapper
             else
                 m_mainWindow = std::make_shared<sf::RenderWindow>(sf::VideoMode(windowSize), m_windowTitle, sf::Style::Default, sf::State::Windowed);
 
-            mgeCore::setWindowIconFromResource(m_mainWindow->getNativeHandle()); //icon of the exe (app.rc), if it has one
+            Mge::setWindowIconFromResource(m_mainWindow->getNativeHandle()); //icon of the exe (app.rc), if it has one
 
             const sf::Vector2i position = m_mainWindow->getPosition();
             m_windowedPosition = IPoint(position.x, position.y);
@@ -250,14 +250,14 @@ namespace ML_wrapper
             m_mainWindow->setPosition(sf::Vector2i(m_windowedPosition.x, m_windowedPosition.y));
 		}
 		m_isFullscreen = isFullscreen;
-		mgeCore::setWindowIconFromResource(m_mainWindow->getNativeHandle()); //new OS window has no icon
+		Mge::setWindowIconFromResource(m_mainWindow->getNativeHandle()); //new OS window has no icon
 
 		if (!m_isFullscreen && m_lockedClientSize_opt)
 			applyWindowLock();
 
-		//create() sends no Resized event
-		updateViewsToWindowSize();
-		sendEvent(std::move(ResizeWindowEvent{}));
+        ResizeWindowEvent event;
+        event.m_newWindowSize = updateViewsToWindowSize();
+        sendEvent(std::move(event));
 	}
 
 	bool MlWrapper::isFullscreen() const noexcept
@@ -265,11 +265,11 @@ namespace ML_wrapper
 		return m_isFullscreen;
 	}
 
-	void MlWrapper::updateViewsToWindowSize()
+	ISize MlWrapper::updateViewsToWindowSize()
 	{
 		_ASSERT(m_mainWindow);
 		if (!m_mainWindow)
-			return;
+            return {};
 
 		const auto size = m_mainWindow->getSize();
 		sf::Vector2f newSize(static_cast<float>(size.x), static_cast<float>(size.y));
@@ -283,6 +283,7 @@ namespace ML_wrapper
 		worldView.setSize(newSize);
 		worldView.setCenter(newSize / 2.f);
 		worldView.zoom(static_cast<float>(zoom));
+        return ISize{ static_cast<int>(size.x), static_cast<int>(size.y) };
 	}
 
     void MlWrapper::moveScreenOffset(FPoint offset) noexcept
@@ -381,8 +382,9 @@ namespace ML_wrapper
                 sendEvent(WheelScroll{wheel->delta > 0 ? 1 : -1 });
             else if (const auto* resized = event->getIf<sf::Event::Resized>())
             {
-                updateViewsToWindowSize();
-                sendEvent(std::move(ResizeWindowEvent{}));
+                ResizeWindowEvent event;
+                event.m_newWindowSize = updateViewsToWindowSize();
+                sendEvent(std::move(event));
             }
             else if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>())
                 sendEvent(std::move(KeyPressEvent{ toMgeKey(keyPressed->code), getKeyModifiers(*keyPressed) }));

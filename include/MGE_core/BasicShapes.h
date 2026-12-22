@@ -59,7 +59,6 @@ namespace Mge
 			: m_a(a), m_b(b), m_c(c), Shape<T>(a, rotation)
 		{}
 
-	private:
 		Mge::Point<T>& m_a;
 		Mge::Point<T>& m_b;
 		Mge::Point<T>& m_c;

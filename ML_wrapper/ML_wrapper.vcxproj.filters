@@ -7,6 +7,7 @@
     <ClCompile Include="..\src\ML_wrapper\MgeTextureHandler.cpp" />
     <ClCompile Include="..\src\ML_wrapper\MlEvent.cpp" />
     <ClCompile Include="..\src\ML_wrapper\MlWrapper.cpp" />
+    <ClCompile Include="MgeCurve.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\include\ML_wrapper\GraphicDependencies.h" />
@@ -15,7 +16,7 @@
     <ClInclude Include="..\include\ML_wrapper\MgeImage.h" />
     <ClInclude Include="..\include\ML_wrapper\MgeText.h" />
     <ClInclude Include="..\include\ML_wrapper\MgeTextureHandler.h" />
-    <ClInclude Include="..\include\ML_wrapper\MlCurve.h" />
+    <ClInclude Include="..\include\ML_wrapper\MgeCurve.h" />
     <ClInclude Include="..\include\ML_wrapper\MlEvent.h" />
     <ClInclude Include="..\include\ML_wrapper\MlWrapper.h" />
   </ItemGroup>

@@ -8,14 +8,25 @@
 
 #include "MgeButton.h"
 
+class MgeRollMenu;
+
+namespace Mge
+{
+	using RollMenu = std::shared_ptr<MgeRollMenu>;
+	RollMenu createRollMenu(const FPoint& position = FPoint(), const ISize& size = ISize(100, 60), std::string_view text = "",
+		GraphicItemLayer layer = GraphicItemLayer::GUI_LAYER);
+}
+
 class MgeRollMenu : public MgeFrame
 {
 public:
-	MgeRollMenu(const FPoint& newPosition, ISize newSize = ISize(100,60), std::string_view text = "");
+	MgeRollMenu(const FPoint& newPosition, ISize newSize = ISize(100,60), std::string_view text = "",
+		GraphicItemLayer layer = GraphicItemLayer::GUI_LAYER);
 
 	// Note: the menu sets a cursor-leave callback (setOnCursorOver) on the returned button for auto close,
 	// overriding it disables auto close for that row.
 	Mge::Button addRollButton(const std::string& butText, VoidCallback onLMBClickFunc = nullptr, VoidCallback onRMBClickFunc = nullptr);
+	Mge::Button addRollButton(const std::wstring& butText, VoidCallback onLMBClickFunc = nullptr, VoidCallback onRMBClickFunc = nullptr);
 	Mge::Button getMainButton();
 
 	void setMainButtonText(std::string_view text);

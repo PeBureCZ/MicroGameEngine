@@ -10,28 +10,26 @@
 
 
 MgeFrame::MgeFrame(const FPoint& newPosition, const ISize& newSize, GraphicItemLayer layer, const MgeColor& color)
-	: m_graphicComponent(MgeDrawable{ newSize.asFloat(), newPosition.asFloat(), layer, color })
+	: m_graphicComponent(MgeDrawable{ newSize.asFloat(), FPoint(), layer, color }) //position is set during layout
 	, MgeWidget(newPosition, newSize)
 {}
 
 MgeFrame::MgeFrame(const FPoint& newPosition, const TextureId& textureId, GraphicItemLayer layer)
 	: MgeWidget(newPosition, ISize(1,1))
 {
-	auto newImage = MgeImage(textureId, layer, newPosition.asFloat());;
+	auto newImage = MgeImage(textureId, layer, FPoint()); //position is set during layout
 	setSize(newImage.getSize());
-	setActualSizeAsLastLayoutSize();
 	m_graphicComponent = std::move(newImage);
 }
 
 void MgeFrame::setImage(TextureId textureId, bool persistDrawGroup)
 {
-	auto image = MgeImage(std::move(textureId), getLayer(), getAbsolutePosition().asFloat());
+	auto image = MgeImage(std::move(textureId), getLayer(), getAbsolutePosition());
 	setSize(image.getSize());
 	if (persistDrawGroup)
 		image.setDrawGroup(getDrawGroup());
 	m_graphicComponent = std::move(image);
-	setActualSizeAsLastLayoutSize();
-	setBasicCollision();
+	setBasicCollision(getAbsolutePosition());
 }
 
 void MgeFrame::setImage(MgeImage&& image, bool persistDrawGroup)
@@ -43,7 +41,7 @@ void MgeFrame::setImage(MgeImage&& image, bool persistDrawGroup)
 	if (persistDrawGroup)
 		image.setDrawGroup(getDrawGroup());
 	m_graphicComponent = std::move(image);
-	setBasicCollision();
+	setBasicCollision(getAbsolutePosition());
 }
 
 void MgeFrame::setVertices(MgeDrawable&& newVertices, bool persistDrawGroup)
@@ -284,11 +282,10 @@ void MgeFrame::layout() noexcept
 #endif
 	try
 	{
-		auto differencePos = getAbsolutePosition() - lastLayoutAbsolutePosition;
+		auto differencePos = getAbsolutePosition() - getLastLayoutPosition();
 
 		ISize lastLayoutSize = getLastLayoutSize();
 		const auto sizeChanged = (lastLayoutSize != getSize());
-		_ASSERT(lastLayoutSize.width > 0.0001 && lastLayoutSize.height > 0.0001);
 		float scaleX = (lastLayoutSize.width > 0.0001)
 			? (float)getSize().width / (float)lastLayoutSize.width
 			: 1.f;

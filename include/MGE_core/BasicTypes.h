@@ -114,7 +114,7 @@ namespace Mge
 			return Point<T>(x / divider, y / divider);
 		}
 
-		[[nodiscard]] constexpr Point<T> operator *(T multiplier)	const noexcept
+		[[nodiscard]] constexpr Point<T> operator *(T multiplier) const noexcept
 		{
 			return Point<T>(x * multiplier, y * multiplier);
 		}
@@ -198,16 +198,28 @@ namespace Mge
 	};
 
 	template<typename T>
-	class Curve
+	class Path
 	{
 	public:
-		Curve(std::vector<Point<T>> newPoints)
-		: points(std::move(newPoints))
+		Path() = default;
+		Path(std::vector<Point<T>> newPoints)
+		: m_points(std::move(newPoints))
 		{
 
 		}
+
+		std::vector<Point<T>>& edit()
+		{
+			return m_points;
+		}
+
+		const std::vector<Point<T>>& get() const
+		{
+			return m_points;
+		}
+
 	private:
-		std::vector<Point<T>> points;
+		std::vector<Point<T>> m_points;
 	};
 
 	constexpr inline double PI = 3.14159265358979323846;

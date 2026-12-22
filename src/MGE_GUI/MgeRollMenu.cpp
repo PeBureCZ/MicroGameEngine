@@ -2,18 +2,23 @@
 
 #include "MlWrapper.h"
 
-MgeRollMenu::MgeRollMenu(const FPoint& newPosition, ISize newSize, std::string_view text)
-	: MgeFrame(newPosition, newSize)
+MgeRollMenu::MgeRollMenu(const FPoint& newPosition, ISize newSize, std::string_view text, GraphicItemLayer layer)
+	: MgeFrame(newPosition, newSize, layer)
 {
 	m_mainButtonText = text;
 }
 
 Mge::Button MgeRollMenu::addRollButton(const std::string& butText, VoidCallback onLMBClickFunc, VoidCallback onRMBClickFunc)
 {
+	return addRollButton(Mge::fromUTF8(butText), onLMBClickFunc, onRMBClickFunc);
+}
+
+Mge::Button MgeRollMenu::addRollButton(const std::wstring& butText, VoidCallback onLMBClickFunc, VoidCallback onRMBClickFunc)
+{
 	getMainButton(); //generate main but if not exist
 
-	size_t relativeYpos_pxls = getSize().height * (m_rollButtons.size() + 1);
-	auto newButton = Mge::createButton(FPoint(0.f, (float)relativeYpos_pxls), getSize());
+	size_t relativeYpos_pxls = getSize().height + (getSize().height * m_rollButtons.size());
+	auto newButton = Mge::createButton(FPoint(0.f, (float)relativeYpos_pxls), getSize(), static_cast<GraphicItemLayer>(getLayer()));
 	newButton->setOnLMBClick(std::move(onLMBClickFunc));
 	newButton->setOnRMBClick(std::move(onRMBClickFunc));
 	newButton->setOnCursorOver(nullptr, [this]() noexcept { onMenuItemCursorLeave(); }); //auto close
@@ -177,3 +182,13 @@ void MgeRollMenu::onRollMenuLMBClick()
 {
 	openOrCloseMenu(!m_isRolled);
 }
+
+namespace Mge
+{
+	RollMenu createRollMenu(const FPoint& position, const ISize& size, std::string_view text, GraphicItemLayer layer)
+	{
+		Mge::RollMenu newMenu = std::make_shared<MgeRollMenu>(position, size, text, layer);
+			return newMenu;
+	}
+}
+

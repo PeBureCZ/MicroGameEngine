@@ -6,6 +6,7 @@
 #include <cstddef>
 
 #include "MlWrapper.h"
+#include "MgeCurve.h"
 #include "GlobalFunctions.h"
 #include "MgeImage.h"
 
@@ -13,33 +14,57 @@
 #define MGE_PAINTER_WRONG_ARC_VALUE 200000
 #endif
 
-namespace MgePainter
+namespace
 {
-    //VerticesCollection MgeDrawable::addArcPolygons(const FPoint& center, double radius, double angleDeg, size_t segments, double rotationDeg, const MgeColor& usedColor)
-    //{
-    //    _ASSERT(segments >= 1 && segments <= MGE_PAINTER_WRONG_ARC_VALUE); //probably wrong value
-    //    segments = std::max<std::size_t>(segments, 1);
-    //    angleDeg = std::clamp(angleDeg, 0.0, 360.0);
+    static void appendLineToVertices(const sf::Vector2f& p1, const sf::Vector2f& p2, float width, const MgeColor& color,
+        sf::VertexArray& batch)
+    {
+        sf::Vector2f direction = p2 - p1;
 
-    //    constexpr double kPi = 3.141592653589793238462643383;
-    //    const double start = rotationDeg * kPi / 180.0;
-    //    const double sweep = angleDeg * kPi / 180.0;
-    //    const double step = sweep / static_cast<double>(segments);
+        float length = std::sqrt(direction.x * direction.x + direction.y * direction.y);
+        _ASSERT(length > 0.f && width > 0.f);
+        if (length == 0.f || width <= 0.f)
+            return;
 
-    //    std::vector<DPoint> rim;
-    //    rim.reserve(segments + 1);
+        direction /= length;
 
-    //    for (std::size_t i = 0; i <= segments; ++i)
-    //    {
-    //        const double a = start + step * static_cast<double>(i);
-    //        rim.push_back({ center.x + radius * std::cos(a),
-    //                        center.y + radius * std::sin(a) });
-    //    }
-    //}
-}
+        // Perpendicular vector determines the thickness.
+        sf::Vector2f normal(-direction.y, direction.x);
+        normal *= width * 0.5f;
 
-namespace ShapeInterpreter
-{
+        sf::Vector2f vertices[4] =
+            {
+                p1 + normal,
+                p1 - normal,
+                p2 - normal,
+                p2 + normal
+            };
+
+        batch.setPrimitiveType(sf::PrimitiveType::Triangles);
+
+        sf::Color sfColor{ color.r, color .g, color .b, color .a};
+
+        // Triangle 1
+        batch.append(sf::Vertex(vertices[0], sfColor));
+        batch.append(sf::Vertex(vertices[1], sfColor));
+        batch.append(sf::Vertex(vertices[2], sfColor));
+
+        // Triangle 2
+        batch.append(sf::Vertex(vertices[0], sfColor));
+        batch.append(sf::Vertex(vertices[2], sfColor));
+        batch.append(sf::Vertex(vertices[3], sfColor));
+    }
+
+    static void appendTriangleToVertices(const sf::Vector2f& a, const sf::Vector2f& b, const sf::Vector2f& c,
+        const MgeColor& color, sf::VertexArray& batch)
+    {
+        const sf::Color& sfColor { color.r, color.g, color.b, color.a};
+        batch.setPrimitiveType(sf::PrimitiveType::Triangles);
+        batch.append(sf::Vertex(a, sfColor));
+        batch.append(sf::Vertex(b, sfColor));
+        batch.append(sf::Vertex(c, sfColor));
+    }
+
     static sf::Vector2f rotatePoint(sf::Vector2f p, float rad)
     {
         float c = cosf(rad);
@@ -93,6 +118,17 @@ namespace ShapeInterpreter
     }
 }
 
+static MlVerticesObject* getMlVertices(std::weak_ptr<MgeLayerObject>& vertices) noexcept
+{
+    auto vert = vertices.lock();
+    if (!vert || !std::holds_alternative<MlVerticesObject>(vert->data))
+    {
+        _ASSERT(false);
+        return nullptr;
+    }
+    return &std::get<MlVerticesObject>(vert->data);
+}
+
 MgeDrawable::MgeDrawable(size_t layer)
 {
     MAIN_THREAD_GUARD;
@@ -108,7 +144,7 @@ MgeDrawable::MgeDrawable(const FSize& size, const FPoint& absolutePositionOffset
     MAIN_THREAD_GUARD;
     sf::VertexArray convertedShapes;
     Mge::Rectangle<float> rectangle = { absolutePositionOffset, size, rotation };
-    ShapeInterpreter::appendRectangleToVertices(rectangle, color,  convertedShapes);
+    appendRectangleToVertices(rectangle, color,  convertedShapes);
     m_alpha = color.a;
     MlVerticesObject vertices;
     vertices.m_batch.setPrimitiveType(sf::PrimitiveType::Triangles);
@@ -137,6 +173,51 @@ MgeDrawable::MgeDrawable(MgeDrawable&& other) noexcept
     }
 }
 
+MgeDrawable& MgeDrawable::operator=(const MgeDrawable& other)
+{
+    MAIN_THREAD_GUARD;
+    if (this == &other)
+        return *this;
+
+    auto drawableOther = other.m_vertices.lock();
+    if (!drawableOther)
+        return *this;
+
+    auto drawableThis = m_vertices.lock();
+    if (!drawableThis)
+    {
+        _ASSERT(false);
+        return *this;
+    }
+
+    if (std::holds_alternative<MlVerticesObject>(drawableOther->data))
+    {
+        auto& data = std::get<MlVerticesObject>(drawableOther->data);
+        drawableThis->data = data;
+    }
+    else if (std::holds_alternative<sf::Sprite>(drawableOther->data))
+    {
+        auto& data = std::get<sf::Sprite>(drawableOther->data);
+        drawableThis->data = data;
+    }
+    else if (std::holds_alternative<sf::Text>(drawableOther->data))
+    {
+        auto& data = std::get<sf::Text>(drawableOther->data);
+        drawableThis->data = data;
+    }
+    else
+    {
+        _ASSERT(false); //invalid object
+        return *this;
+    }
+
+    m_absolutePositionOffset = other.m_absolutePositionOffset;
+    m_rotation = other.m_rotation;
+    m_alpha = other.m_alpha;
+    m_isVisible = other.m_isVisible;
+    return *this;
+}
+
 MgeDrawable& MgeDrawable::operator= (MgeDrawable&& other) noexcept
 {
     MAIN_THREAD_GUARD;
@@ -156,7 +237,6 @@ MgeDrawable& MgeDrawable::operator= (MgeDrawable&& other) noexcept
 void MgeDrawable::addShape(const SHAPE_VARIANT<float>& shape, const MgeColor& color)
 {
     auto vertices = m_vertices.lock();
-
     if (!vertices)
     {
         _ASSERT(false);
@@ -170,7 +250,7 @@ void MgeDrawable::addShape(const SHAPE_VARIANT<float>& shape, const MgeColor& co
         if (std::holds_alternative<FRectangle>(shape))
         {
             auto& rectangle = std::get<FRectangle>(shape);
-            ShapeInterpreter::appendRectangleToVertices(rectangle, color, convertedShapes);
+            appendRectangleToVertices(rectangle, color, convertedShapes);
         }
         else
         {
@@ -186,17 +266,218 @@ void MgeDrawable::addShape(const SHAPE_VARIANT<float>& shape, const MgeColor& co
 
 void MgeDrawable::addPolygon(const DPolygon& polygon, const MgeColor& color)
 {
-    _ASSERT(false); //not implemented yet
+    auto vertices = m_vertices.lock();
+    if (!vertices || !std::holds_alternative<MlVerticesObject>(vertices->data))
+    {
+        _ASSERT(false);
+        return;
+    }
+
+    auto& batch = std::get<MlVerticesObject>(vertices->data).m_batch;
+    appendTriangleToVertices(
+        { static_cast<float>(polygon.m_a.x), static_cast<float>(polygon.m_a.y) },
+        { static_cast<float>(polygon.m_b.x), static_cast<float>(polygon.m_b.y) },
+        { static_cast<float>(polygon.m_c.x), static_cast<float>(polygon.m_c.y) },
+        color, batch);
 }
 
-void MgeDrawable::addPolygons(const std::vector<DPolygon>& polygon, const MgeColor& color)
+void MgeDrawable::addPolygons(const std::vector<DPolygon>& polygons, const MgeColor& color)
 {
-    _ASSERT(false); //not implemented yet
+    auto vertices = m_vertices.lock();
+
+    if (!vertices || !std::holds_alternative<MlVerticesObject>(vertices->data))
+    {
+        _ASSERT(false);
+        return;
+    }
+
+    auto& batch = std::get<MlVerticesObject>(vertices->data).m_batch;
+    for (const auto& polygon : polygons)
+    {
+        appendTriangleToVertices(
+            { static_cast<float>(polygon.m_a.x), static_cast<float>(polygon.m_a.y) },
+            { static_cast<float>(polygon.m_b.x), static_cast<float>(polygon.m_b.y) },
+            { static_cast<float>(polygon.m_c.x), static_cast<float>(polygon.m_c.y) },
+            color,
+            batch);
+    }
 }
 
-void MgeDrawable::addArcPolygons(const FPoint& center, double radius, double angleDeg, size_t segments, double rotationDeg, const MgeColor& usedColor)
+void MgeDrawable::addLine(const FLine& line, float width, const MgeColor& color)
 {
-    _ASSERT(false); //not implemented yet
+    auto vertices = m_vertices.lock();
+    if (!vertices || !std::holds_alternative<MlVerticesObject>(vertices->data))
+    {
+        _ASSERT(false);
+        return;
+    }
+
+    auto& batch = std::get<MlVerticesObject>(vertices->data).m_batch;
+    appendLineToVertices( { line.p1.x, line.p1.y }, { line.p2.x, line.p2.y }, width, color, batch);
+}
+
+void MgeDrawable::addSimplePath(const Mge::Path<float>& path, float width, const MgeColor& color)
+{
+    auto vertices = m_vertices.lock();
+    if (!vertices || !std::holds_alternative<MlVerticesObject>(vertices->data))
+    {
+        _ASSERT(false);
+        return;
+    }
+
+    const auto& points = path.get();
+    if (points.size() < 2)
+        return;
+
+    auto& batch = std::get<MlVerticesObject>(vertices->data).m_batch;
+
+    for (size_t i = 0; i + 1 < points.size(); ++i)
+    {
+        appendLineToVertices({ points[i].x, points[i].y },{ points[i + 1].x, points[i + 1].y },
+            width, color, batch);
+    }
+}
+
+void MgeDrawable::addCurve(const MgeCurve& curve, const MgeColor& color)
+{    
+    auto vertices = m_vertices.lock();
+    if (!vertices || !std::holds_alternative<MlVerticesObject>(vertices->data))
+    {
+        _ASSERT(false);
+        return;
+    }
+
+    auto& content = std::get<MlVerticesObject>(vertices->data).m_batch;
+
+    // Compute miter offsets
+    std::vector<sf::Vector2f> offsets;
+    size_t segmentsCount = curve.getSegmentCount();
+    offsets.reserve(segmentsCount + 1);
+
+    const std::vector<FPoint>& pathPoints = curve.getPath().get();
+    std::vector<sf::Vector2f> sampledPoints;
+
+    for (const auto& point : pathPoints)
+        sampledPoints.emplace_back(point.x, point.y);
+
+    sf::Color sfColor(color.r, color.g, color.b, color.a);
+
+    for (int i = 0; i <= segmentsCount; ++i)
+    {
+        sf::Vector2f prevDir, nextDir;
+
+        if (i == 0)
+        {
+            // Start point: pretend prevDir = nextDir
+            nextDir = sampledPoints[1] - sampledPoints[0];
+            prevDir = nextDir;
+        }
+        else if (i == segmentsCount)
+        {
+            // End point: pretend nextDir = prevDir
+            prevDir = sampledPoints[i] - sampledPoints[i - 1];
+            nextDir = prevDir;
+        }
+        else
+        {
+            prevDir = sampledPoints[i] - sampledPoints[i - 1];
+            nextDir = sampledPoints[i + 1] - sampledPoints[i];
+        }
+
+        // Normalize directions
+        float lenPrev = std::sqrt(prevDir.x * prevDir.x + prevDir.y * prevDir.y);
+        float lenNext = std::sqrt(nextDir.x * nextDir.x + nextDir.y * nextDir.y);
+        if (lenPrev != 0.f) prevDir /= lenPrev;
+        if (lenNext != 0.f) nextDir /= lenNext;
+
+        // Compute tangent and miter
+        sf::Vector2f tangent = prevDir + nextDir;
+        float tLen = std::sqrt(tangent.x * tangent.x + tangent.y * tangent.y);
+        if (tLen == 0.f) tangent = sf::Vector2f(-prevDir.y, prevDir.x);
+        else tangent /= tLen;
+
+        sf::Vector2f miter(-tangent.y, tangent.x);
+        float dot = prevDir.x * miter.x + prevDir.y * miter.y;
+        offsets.push_back(miter * curve.getThickness());
+    }
+
+    // Precompute left/right vertices
+    std::vector<sf::Vector2f> left, right;
+    left.reserve(segmentsCount + 1);
+    right.reserve(segmentsCount + 1);
+    for (int i = 0; i <= segmentsCount; ++i)
+    {
+        left.push_back(sampledPoints[i] + offsets[i]);
+        right.push_back(sampledPoints[i] - offsets[i]);
+    }
+
+    // Build triangles per segment
+    for (int i = 0; i < segmentsCount; ++i)
+    {
+        // Triangle 1
+        content.append(sf::Vertex(left[i], sfColor));
+        content.append(sf::Vertex(right[i], sfColor));
+        content.append(sf::Vertex(right[i + 1], sfColor));
+
+        // Triangle 2
+        content.append(sf::Vertex(left[i], sfColor));
+        content.append(sf::Vertex(right[i + 1], sfColor));
+        content.append(sf::Vertex(left[i + 1], sfColor));
+    }  
+}
+
+void MgeDrawable::addArcPolygons(const FPoint& center, double radius, double angleDeg, size_t segments, double rotationDeg, const MgeColor& color)
+{
+    _ASSERT(radius > 0.0);
+    _ASSERT(segments >= 1 && segments <= MGE_PAINTER_WRONG_ARC_VALUE);
+    auto vertices = m_vertices.lock();
+    if (radius <= 0.0 || segments == 0 || !vertices || !std::holds_alternative<MlVerticesObject>(vertices->data))
+    {
+        _ASSERT(false);
+        return;
+    }
+    auto& batch = std::get<MlVerticesObject>(vertices->data).m_batch;
+
+
+    segments = std::min<std::size_t>(segments, MGE_PAINTER_WRONG_ARC_VALUE);
+    angleDeg = std::clamp(angleDeg, 0.0, 360.0);
+
+    if (angleDeg == 0.0)
+        return;
+
+
+    const double start = rotationDeg * Mge::PI / 180.0;
+    const double sweep = angleDeg * Mge::PI / 180.0;
+    const double step = sweep / static_cast<double>(segments);
+
+    const sf::Vector2f centerPoint(
+        static_cast<float>(center.x),
+        static_cast<float>(center.y));
+
+    const sf::Color sfColor(color.r, color.g, color.b, color.a);
+
+    batch.setPrimitiveType(sf::PrimitiveType::Triangles);
+
+    sf::Vector2f previousPoint;
+
+    for (size_t i = 0; i <= segments; ++i)
+    {
+        const double angle = start + step * static_cast<double>(i);
+
+        sf::Vector2f currentPoint(
+            static_cast<float>(center.x + radius * std::cos(angle)),
+            static_cast<float>(center.y + radius * std::sin(angle)));
+
+        if (i > 0)
+        {
+            // Triangle connecting the center and two consecutive arc points.
+            batch.append(sf::Vertex(centerPoint, sfColor));
+            batch.append(sf::Vertex(previousPoint, sfColor));
+            batch.append(sf::Vertex(currentPoint, sfColor));
+        }
+
+        previousPoint = currentPoint;
+    }
 }
 
 GraphicId MgeDrawable::getUniqueId() const noexcept

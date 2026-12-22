@@ -9,10 +9,7 @@ MgeWidget::MgeWidget(const FPoint& newPosition, const ISize& newSize)
 	: MgeActor(newPosition)
 {
 	_ASSERT(newSize.width > 0 && newSize.height > 0);
-	editMgeDefaultComponent().setRelativePosition(newPosition);
 	editMgeDefaultComponent().setSize(newSize.asFloat());
-	setActualSizeAsLastLayoutSize();
-	lastLayoutAbsolutePosition = newPosition;
 }
 
 void MgeWidget::setIsVisible(bool visible) noexcept
@@ -129,11 +126,9 @@ const std::vector<Trigger<int>>& MgeWidget::getCollisions() const noexcept
 
 void MgeWidget::addCollision(Trigger<int> addedCollision)
 {
-	auto difPos_pxl = (getParent()) ? getRelativePosition() : getAbsolutePosition();
-	addedCollision.setAbsolutePosition(addedCollision.getAbsolutePosition() + difPos_pxl.asInt());
+	addedCollision.setAbsolutePosition(addedCollision.getAbsolutePosition() + getAbsolutePosition().asInt());
 	m_collisions.push_back(std::move(addedCollision));
 }
-
 
 void MgeWidget::onCursorEnterCall() noexcept
 {
@@ -161,20 +156,20 @@ void MgeWidget::onCursorLeaveCall() noexcept
 	}
 }
 
-void MgeWidget::setBasicCollision()
+void MgeWidget::setBasicCollision(const FPoint& onPosition)
 {
 	m_collisions.clear();
-	editCollisions().push_back(Trigger<int>(true, Mge::Rectangle<int>(getAbsolutePosition().asInt(), getSize())));
-}
-
-void MgeWidget::setActualSizeAsLastLayoutSize() noexcept
-{
-	m_lastLayoutSize = getSize();
+	editCollisions().push_back(Trigger<int>(true, Mge::Rectangle<int>(onPosition.asInt(), getSize())));
 }
 
 ISize MgeWidget::getLastLayoutSize() const noexcept
 {
 	return m_lastLayoutSize;
+}
+
+FPoint MgeWidget::getLastLayoutPosition() const noexcept
+{
+	return lastLayoutAbsolutePosition;
 }
 
 bool MgeWidget::sizeIsLayouted() const noexcept

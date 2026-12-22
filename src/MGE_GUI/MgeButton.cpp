@@ -16,7 +16,6 @@ MgeButton::MgeButton(const FPoint& position, MgeImage&& imgWithDefaultTexture, c
 	: MgeFrame(position, ISize(imgWithDefaultTexture.getSize()), layer)
 {
 	m_defaultTexture = imgWithDefaultTexture.getTextureID();
-	imgWithDefaultTexture.setImgAbsolutePosition(position);
 	m_hoveredTexture = hovered;
 	m_disabledTexture = disabled;
 	m_activeTexture = active;
@@ -28,6 +27,7 @@ MgeButton::MgeButton(const FPoint& position, MgeImage&& imgWithDefaultTexture, c
 	m_activeColor = DEFAULT_IMAGE_COLOR;
 	m_hoveredActiveColor = DEFAULT_IMAGE_COLOR;
 	MgeFrame::setImage(std::move(imgWithDefaultTexture));
+	setBasicCollision();
 }
 
 void MgeButton::setColor(unsigned char r, unsigned char g, unsigned char b, unsigned char a)

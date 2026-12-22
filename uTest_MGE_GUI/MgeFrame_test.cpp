@@ -47,12 +47,14 @@ TEST(MgeFrame_mock, imageFrameSizeTest)
 		EXPECT_NE(txt, TextureId());
 		auto frame = std::make_shared<MgeFrame_mock>(FPoint(), txt);
 
-		EXPECT_EQ(frame->getSize(), frame->getLastLayoutSize_mock());
 		MgeImage img = MgeImage::loadTexture(imagePath.string());
 		ISize origImgSize = img.getSize();
 		EXPECT_NE(origImgSize, ISize(0, 0));
 		EXPECT_NE(origImgSize, ISize(-1, -1));
 		EXPECT_NE(origImgSize, ISize(1, 1));
+
+		EXPECT_NE(origImgSize, frame->getLastLayoutSize_mock());
+		frame->layout();
 		EXPECT_EQ(frame->getSize(), origImgSize);
 
 		auto doubledSize = ISize(frame->getSize().width * 2, frame->getSize().height * 2);

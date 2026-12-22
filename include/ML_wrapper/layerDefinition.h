@@ -19,6 +19,8 @@ struct MlVerticesObject
         }
 	}
 
+    MlVerticesObject& operator=(MlVerticesObject& other) = default;
+
 	[[nodiscard]] float getScaleX() const noexcept { return m_scaleX; }
 	[[nodiscard]] float getScaleY() const noexcept { return m_scaleY; }
 
@@ -39,6 +41,8 @@ struct MgeLayerObject
     //draw order inside a layer is (drawGroup, zPosition): objects of one group (eg. one MgeWindow) are drawn together,
     //so zPosition only orders objects inside their group (0 = not grouped)
     DRAW_GROUP drawGroup = 0;
+
+    MgeLayerObject& operator=(MgeLayerObject& other) = delete;
 };
 
 struct MgeLayer

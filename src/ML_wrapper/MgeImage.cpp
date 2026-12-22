@@ -39,8 +39,8 @@ MgeImage::MgeImage(const TextureId& usedTextureId, size_t usedLayer, const FPoin
 	: m_usedTexture(usedTextureId)
 {
 	m_imageId = getNewImgId();
-	m_position = newPosition;
 	createNewSprite(usedLayer);
+	setImgAbsolutePosition(newPosition);
 }
 
 MgeImage::MgeImage()

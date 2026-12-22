@@ -4,9 +4,11 @@
 #include <optional>
 #include "graphicdependencies.h"
 #include "BasicShapes.h"
+#include "BasicTypes.h"
 #include "MgeComponents.h"
 
 struct MgeLayerObject;
+class MgeCurve;
 
 class MgeDrawable : public MgeBasicComponent
 {
@@ -19,13 +21,16 @@ public:
 
     MgeDrawable(const MgeDrawable& other) = delete;
     MgeDrawable(MgeDrawable&& other) noexcept;
-	MgeDrawable& operator= (const MgeDrawable& other) = delete; 
+	MgeDrawable& operator= (const MgeDrawable& other); 
     MgeDrawable& operator= (MgeDrawable&& other) noexcept;
 
     void addShape(const SHAPE_VARIANT<float>& shape, const MgeColor& color);
-    void addPolygon(const DPolygon& polygon, const MgeColor& color);
+    void addPolygon(const DPolygon& polygons, const MgeColor& color);
     void addPolygons(const std::vector<DPolygon>& polygon, const MgeColor& color);
-    void addArcPolygons(const FPoint& center, double radius, double angleDeg, size_t segments, double rotationDeg, const MgeColor& usedColor);
+    void addLine(const FLine& line, float width, const MgeColor& color);
+    void addSimplePath(const Mge::Path<float>& path, float width, const MgeColor& color);
+    void addCurve(const MgeCurve& curve, const MgeColor& color);
+    void addArcPolygons(const FPoint& center, double radius, double angleDeg, size_t segments, double rotationDeg, const MgeColor& color);
 
     ~MgeDrawable();
 

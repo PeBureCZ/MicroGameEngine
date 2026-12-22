@@ -11,6 +11,7 @@
 #include "MgeTextFrame.h"
 #include "MgeImage.h"
 #include "GlobalFunctions.h"
+#include "MgeRollMenu.h"
 
 namespace
 {
@@ -88,7 +89,7 @@ void MainScreen::makeSimpleGui()
 	simpleButtonsFrame->setBorder(BorderSide::Right, 3);
 
 	createTitleText(simpleButtonsSizer, L"Simple buttons");
-
+	ISize BUTTON_SIZE = ISize(240, 52);
 	auto makeSpacing = [&](int maxHeight_pxls)
 		{
 			auto spacing = Mge::createFrame();
@@ -99,7 +100,7 @@ void MainScreen::makeSimpleGui()
 
 	auto makeSimpleButton = [&](const std::string& text, const MgeColor& buttonColor, const MgeColor& textColor, VoidCallback onClick)
 		{
-			auto button = Mge::createButton(FPoint(), ISize(240, 52));
+			auto button = Mge::createButton(FPoint(), BUTTON_SIZE);
 			button->setButtonTextColors(WHITE_TEXT_COLOR, MgeColor(235, 164, 52), DISABLED_LABEL_COLOR, WHITE_TEXT_COLOR, WHITE_TEXT_COLOR);
 			button->setButtonText(text, BUTTON_FONT_SIZE_PXLS, GuiAlign::MiddleCenter); //text z position is above the default (image) z position
 			button->setOnLMBClick(onClick);
@@ -113,7 +114,8 @@ void MainScreen::makeSimpleGui()
 			auto holder = Mge::createFrame(FPoint(), ISize(1, 1));
 			holder->setColor(Mge::Color::INVISIBLE);
 			holder->addWidget(button);
-			holder->setMaxSize(ISize(MAX_WIDGET_SIZE_PXLS, 70));
+			holder->setMinSize(ISize(buttonSize.width, buttonSize.height));
+			holder->setMaxSize(ISize(MAX_WIDGET_SIZE_PXLS, buttonSize.height));
 			simpleButtonsSizer->addWidget(holder);
 
 			return button;
@@ -132,6 +134,26 @@ void MainScreen::makeSimpleGui()
 	makeSpacing(BUTTON_SPACING_PXLS);
 	auto borderButton3 = makeSimpleButton("With Border 3", MgeColor(200, 60, 60), MgeColor(), []() { /* About button click handler */ });
 	borderButton3->setBorder(BorderSide::All, 1, MgeColor());
+	makeSpacing(BUTTON_SPACING_PXLS);
+
+	Mge::RollMenu rollMenu = Mge::createRollMenu(FPoint(), BUTTON_SIZE);
+	auto mainButton = rollMenu->getMainButton();
+	if (mainButton)
+		mainButton->setColor(MgeColor(60, 60, 195));
+	rollMenu->setMainButtonText("Basic RollMenu");
+	rollMenu->setMinSize(BUTTON_SIZE);
+	rollMenu->setMaxSize(BUTTON_SIZE);
+	rollMenu->setAlignment(GuiAlign::MiddleCenter);
+	rollMenu->addRollButton(L"Menu 1");
+	rollMenu->addRollButton(L"Menu 2");
+	rollMenu->addRollButton(L"Menu 3");
+	auto rollMenuHolder = Mge::createFrame(FPoint(), ISize(1, 1));
+	rollMenuHolder->addWidget(rollMenu);
+	rollMenuHolder->setColor(Mge::Color::INVISIBLE);
+	rollMenuHolder->addWidget(rollMenu);
+	rollMenuHolder->setMaxSize(ISize(MAX_WIDGET_SIZE_PXLS, BUTTON_SIZE.height * 2));
+	simpleButtonsSizer->addWidget(rollMenuHolder);
+
 	makeSpacing(MAX_WIDGET_SIZE_PXLS);
 }
 

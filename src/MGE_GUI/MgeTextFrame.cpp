@@ -153,7 +153,7 @@ void MgeTextFrame::layout() noexcept
 {
 	if (m_frameTexts.size() > 0)
 	{
-		auto differencePos = getAbsolutePosition() - lastLayoutAbsolutePosition;
+		auto differencePos = getAbsolutePosition() - getLastLayoutPosition();
 		const bool sizeIsChanged = !sizeIsLayouted();
 
 		for (auto& text : m_frameTexts)
